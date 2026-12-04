@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratório de Regressão · Análises · IC Junior · Colégio Interativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+<style>
+/* Conceito: bancada de laboratório. Gráfico à esquerda, veredito e contas à direita, papel milimetrado só no gráfico. */
+:root {
+  --navy: #0d2b4e; --navy-mid: #1a4070; --teal: #2a9d8f; --teal-lt: #e6f7f5; --amber: #e9c46a;
+  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #f4f6f9;
+  --ink: #1c2a3a; --ink-2: #5a6a7a; --ink-3: #5a6a7a; --line: #dce3ec; --grid: #dce3ec;
+  --pt: #2a9d8f; --fit: #e9c46a; --band: rgba(42,157,143,.16);
+  --ok: #1a6f64; --ok-bg: #e6f7f5; --warn: #a07800; --warn-bg: #fff8e1; --neu: #2d5a9e; --neu-bg: #eef3fa;
+  --accent: #2a9d8f; --accent-ink: #ffffff;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.navbar { position: sticky; top: 0; z-index: 100; height: 60px; background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+.navbar-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.navbar-brand img { height: 36px; width: auto; }
+.navbar-brand span { font-size: 0.95rem; font-weight: 700; color: #fff; }
+.navbar-breadcrumb { font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+.navbar-breadcrumb a { color: rgba(255,255,255,0.6); text-decoration: none; }
+.navbar-breadcrumb a:hover { color: var(--teal-lt); }
+.navbar-breadcrumb span { color: rgba(255,255,255,0.9); }
+.back-link { display: inline-block; font-size: 13px; font-weight: 600; color: var(--teal); text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+footer.site-footer { text-align: center; font-size: 0.78rem; color: var(--ink-2); padding: 2rem 1.5rem; border-top: 1px solid var(--line); margin-top: 8px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
+  padding-bottom: 40px; }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+h1 { font-size: 26px; line-height: 1.15; margin: 0; letter-spacing: -.01em; text-wrap: balance; color: var(--navy); font-weight: 800; }
+h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: .02em; color: var(--navy); font-weight: 600; }
+p { margin: 0; }
+.sub { color: var(--ink-2); max-width: 70ch; margin-top: 6px; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cases { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cases .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; min-height: 40px; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.lab { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tog { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 6px 10px; min-height: 36px; font-size: 13px; }
+.tog[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chartbox { position: relative; }
+svg#chart { display: block; width: 100%; background: var(--surface); }
+svg#chart.editing { cursor: crosshair; touch-action: none; }
+svg text { font-family: var(--font-mono); font-size: 12px; fill: var(--ink-2); }
+svg text.ttl { font-family: var(--font-ui); font-size: 13px; fill: var(--ink); font-weight: 500; }
+svg text.ann { fill: var(--ink); font-size: 12.5px; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); font-family: var(--font-mono); font-size: 12px; padding: 6px 8px; border-radius: 6px; white-space: nowrap; z-index: 3; }
+.axes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+@media (max-width: 560px) { .axes { grid-template-columns: 1fr; } }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+input[type="text"], textarea { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 8px 10px; font-size: 16px; min-width: 0; width: 100%; }
+textarea { font-family: var(--font-mono); font-size: 14px; min-height: 90px; }
+.hint { font-size: 12.5px; color: var(--ink-3); margin-top: 8px; }
+.verdict { border-radius: 8px; padding: 12px 14px; border: 1px solid transparent; }
+.verdict .t { font-weight: 600; font-size: 17px; }
+.verdict .d { margin-top: 4px; font-size: 14px; }
+.verdict.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.verdict.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+.verdict.neu { background: var(--neu-bg); color: var(--neu); border-color: var(--neu); }
+.verdict .d { color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (max-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.stat .k { font-size: 12px; color: var(--ink-3); }
+.stat .v { font-family: var(--font-mono); font-size: 16px; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.meter { margin-top: 14px; }
+.meter .track { position: relative; height: 12px; background: var(--surface-2); border-radius: 6px; margin: 22px 0 22px; }
+.meter .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--pt); }
+.meter .crit { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--fit); }
+.meter .lab1, .meter .lab2 { position: absolute; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.meter .lab1 { top: -22px; transform: translateX(-50%); color: var(--fit); }
+.meter .lab2 { top: 16px; transform: translateX(-50%); color: var(--ink-2); }
+.note { font-size: 13.5px; color: var(--ink-2); margin-top: 10px; }
+.panel { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sl { display: grid; grid-template-columns: 130px 1fr 54px; gap: 8px; align-items: center; font-size: 13.5px; margin-bottom: 4px; }
+.sl input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+.sl output { font-family: var(--font-mono); text-align: right; }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 8px 14px; min-height: 40px; font-weight: 500; }
+.btn.alt { background: transparent; color: var(--accent); }
+.strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.strip span { width: 22px; height: 22px; border-radius: 4px; display: inline-block; }
+.strip .s1 { background: var(--ok); } .strip .s0 { background: var(--warn); opacity: .55; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: left; font-weight: 500; color: var(--ink-3); border-bottom: 1px solid var(--line); padding: 6px 8px; white-space: nowrap; }
+td { border-bottom: 1px solid var(--grid); padding: 5px 8px; vertical-align: middle; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.fm { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); }
+tr.key td { background: var(--surface-2); font-weight: 600; }
+.dtab input { padding: 5px 8px; font-family: var(--font-mono); font-size: 15px; width: 100%; min-width: 80px; }
+.dtab input.bad { border-color: var(--fit); }
+.xbtn { border: 1px solid var(--line); background: transparent; border-radius: 6px; width: 34px; height: 34px; }
+details.card summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.chk { display: grid; gap: 6px; margin-top: 10px; }
+.chk label { display: flex; gap: 10px; align-items: flex-start; }
+.chk input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 8px; font-size: 14px; z-index: 20; }
+.scorechip { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="navbar">
+  <a href="../index.html" class="navbar-brand">
+    <img src="../logo_interativa_fundoescuro.webp" alt="Colégio Interativa">
+    <span>IC Junior</span>
+  </a>
+  <div class="navbar-breadcrumb"><a href="../index.html">Início</a> / <a href="../analises.html">Análises</a> / <span>Regressão linear</span></div>
+</div>
+<div class="wrap">
+  <a href="../analises.html" class="back-link">← Voltar para Análises</a>
+  <header>
+    <h1>Laboratório de Regressão</h1>
+    <p class="sub">Veja como uma reta nasce dos dados, quando a relação é significativa e como montar o gráfico científico. Escolha um caso, mude os dados ou crie os seus.</p>
+  </header>
+
+  <nav class="cases" aria-label="Casos">
+    <button class="chip" data-mode="A" aria-pressed="true">Positiva</button>
+    <button class="chip" data-mode="B" aria-pressed="false">Negativa</button>
+    <button class="chip" data-mode="C" aria-pressed="false">Neutra</button>
+    <button class="chip" data-mode="D" aria-pressed="false">Não significativa</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="chip" data-mode="custom" aria-pressed="false">Meus dados</button>
+    <button class="chip" data-mode="sim" aria-pressed="false">Simulador</button>
+    <button class="chip" data-mode="challenge" aria-pressed="false">Desafio</button>
+  </nav>
+
+  <section class="lab">
+    <div class="card" id="chartCard">
+      <div class="tools" role="group" aria-label="Elementos do gráfico">
+        <button class="tog" data-t="line" aria-pressed="true">Reta</button>
+        <button class="tog" data-t="band" aria-pressed="true">Banda 95%</button>
+        <button class="tog" data-t="res" aria-pressed="false">Resíduos</button>
+        <button class="tog" data-t="means" aria-pressed="false">Médias</button>
+        <button class="tog" data-t="grid" aria-pressed="true">Grade</button>
+        <button class="tog" data-t="ext" aria-pressed="false">Extrapolar</button>
+        <button class="tog" data-t="edit" aria-pressed="false">Editar no gráfico</button>
+      </div>
+      <div class="chartbox" id="chartbox">
+        <svg id="chart" role="img" aria-label="Diagrama de dispersão com reta de regressão"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <p class="hint" id="chartHint"></p>
+      <div class="axes">
+        <label class="f" for="xl">Eixo x: variável manipulada, com unidade<input type="text" id="xl" autocomplete="off"></label>
+        <label class="f" for="yl">Eixo y: variável resposta, com unidade<input type="text" id="yl" autocomplete="off"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn alt" id="copyCap">Copiar legenda da figura</button>
+        <button class="btn alt" id="copyCsv">Copiar dados</button>
+      </div>
+    </div>
+
+    <div class="card" id="side">
+      <p class="note" id="question" style="margin:0 0 10px"></p>
+      <div id="verdict" class="verdict neu"></div>
+      <div id="stats"><div class="grid" id="grid"></div>
+        <div class="meter" id="meter"></div>
+      </div>
+      <p class="note" id="caseNote"></p>
+
+      <div class="panel" id="simPanel" hidden>
+        <h2>Simulador de amostras</h2>
+        <div class="sl"><label for="sSlope">Relação verdadeira</label><input type="range" id="sSlope" min="-2" max="2" step="0.1" value="0.6"><output id="oSlope"></output></div>
+        <div class="sl"><label for="sNoise">Ruído</label><input type="range" id="sNoise" min="0.5" max="10" step="0.1" value="3"><output id="oNoise"></output></div>
+        <div class="sl"><label for="sN">Nº de pontos (n)</label><input type="range" id="sN" min="3" max="60" step="1" value="12"><output id="oN"></output></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="simNew">Nova amostra</button>
+          <button class="btn alt" id="simRep">Repetir 20 amostras</button>
+        </div>
+        <p class="note" id="repOut"></p>
+        <div class="strip" id="strip"></div>
+        <p class="hint">Cada amostra é um experimento novo com os mesmos parâmetros. Se a relação é fraca ou n é pequeno, nem toda réplica chega ao mesmo veredito.</p>
+      </div>
+
+      <div class="panel" id="chPanel" hidden>
+        <h2>Desafio: que caso é este?</h2>
+        <div class="row" id="chBtns">
+          <button class="btn alt" data-ans="pos">Positiva</button>
+          <button class="btn alt" data-ans="neg">Negativa</button>
+          <button class="btn alt" data-ans="neu">Neutra</button>
+          <button class="btn alt" data-ans="ns">Não significativa</button>
+        </div>
+        <p class="note" id="chFeed"></p>
+        <div class="row"><button class="btn" id="chNext">Próximo desafio</button><span class="scorechip" id="chScore"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card" id="dataCard">
+      <h2>Dados</h2>
+      <div class="tablewrap dtab"><table id="dtab"></table></div>
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="addRow">Adicionar linha</button></div>
+      <label class="f" for="paste" style="margin-top:12px">Colar duas colunas (x e y), separadas por tab, espaço ou ponto e vírgula
+        <textarea id="paste" placeholder="2&#9;6,3&#10;3&#9;7,8&#10;4&#9;8,3"></textarea></label>
+      <div class="row" style="margin-top:8px"><button class="btn" id="usePaste">Usar dados colados</button><span class="hint" id="pasteMsg"></span></div>
+    </div>
+    <div class="card">
+      <h2>Passo a passo do cálculo</h2>
+      <div class="tablewrap"><table id="steps"></table></div>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>Tabela de desvios (o que se calcula à mão)</summary>
+    <div class="tablewrap" style="margin-top:10px"><table id="dev"></table></div>
+  </details>
+
+  <details class="card">
+    <summary>Checklist do gráfico científico</summary>
+    <div class="chk">
+      <label><input type="checkbox"><span>Cada eixo tem o nome da variável e a unidade entre parênteses.</span></label>
+      <label><input type="checkbox"><span>A variável que você manipulou ou que explica está em x; a resposta medida está em y.</span></label>
+      <label><input type="checkbox"><span>Todos os pontos aparecem, sem esconder dados.</span></label>
+      <label><input type="checkbox"><span>A reta cobre só o intervalo medido (sem extrapolar).</span></label>
+      <label><input type="checkbox"><span>A figura informa a equação, R², p e n.</span></label>
+      <label><input type="checkbox"><span>A escala dos eixos é honesta e as marcações são legíveis.</span></label>
+      <label><input type="checkbox"><span>Há uma legenda numerada ("Figura 1.") que explica o que foi medido e o que a reta e a banda significam.</span></label>
+      <label><input type="checkbox"><span>Sem efeitos 3D, sem decoração, sem cores que não carregam informação.</span></label>
+      <label><input type="checkbox"><span>Você conferiu o que a reta não diz: correlação não prova causa.</span></label>
+    </div>
+  </details>
+</div>
+<div class="toast" id="toast" hidden></div>
+<footer class="site-footer">Portal de Iniciação Científica Junior · Colégio Interativa · Londrina-PR · Uso interno</footer>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- dados de exemplo ---------- */
+var PRESETS = {
+  A: { xl: "Horas de luz por dia (h)", yl: "Altura da planta (cm)",
+       x: [2,3,4,5,6,7,8,9,10,11,12,13], y: [6.3,7.8,8.3,8.8,10.4,11.0,13.3,15.8,15.0,16.0,18.3,19.3],
+       q: "Plantas com mais horas de luz crescem mais?",
+       note: "Relação positiva forte: r e R² altos, p minúsculo. O intervalo de confiança da inclinação está longe de zero." },
+  B: { xl: "Concentração de sal (g/L)", yl: "Germinação (%)",
+       x: [0,2,4,6,8,10,12,14,16,18,20,22], y: [93,83,84,83,69,70,58,58,51,55,46,49],
+       q: "Mais sal na água reduz a germinação?",
+       note: "Relação negativa: o sinal de r e de a mostra a direção. O valor-p mede a evidência, não o sentido." },
+  C: { xl: "Nº de letras do primeiro nome", yl: "Queda da régua (cm)",
+       x: [8,5,4,10,4,5,8,9,8,9,3,6,7,6,6,5,3,3,7,6,10,4,9,5,4,4,6,4,10,9],
+       y: [20.0,17.9,22.6,15.3,17.0,19.2,18.8,12.8,19.2,17.6,17.2,17.5,18.7,12.2,23.0,15.2,10.8,17.7,22.7,16.3,23.0,23.0,15.2,10.1,14.0,21.8,15.4,13.2,13.7,18.0],
+       q: "O tamanho do nome influencia o tempo de reação?",
+       note: "Com 30 pontos, r quase zero e p alto: não há relação linear detectável. Isso é um resultado válido." },
+  D: { xl: "Adubo (g por vaso)", yl: "Nº de folhas",
+       x: [0,5,10,15,20,25], y: [7,12,6,16,20,14],
+       q: "Mais adubo dá mais folhas? (só 6 vasos)",
+       note: "r = 0,69 parece forte, mas com n = 6 o r crítico é 0,81. Ative \"Editar no gráfico\" e adicione pontos: o mesmo padrão com mais dados muda o veredito." }
+};
+
+/* ---------- matemática ---------- */
+function lgamma(z) {
+  var c = [0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+  z -= 1; var x = c[0]; for (var i = 1; i < 9; i++) x += c[i] / (z + i);
+  var t = z + 7.5; return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+function betacf(a, b, x) {
+  var FP = 1e-300, qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FP) d = FP; d = 1 / d; var h = d;
+  for (var m = 1; m <= 300; m++) {
+    var m2 = 2 * m, aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d;
+    var del = d * c; h *= del; if (Math.abs(del - 1) < 3e-16) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  var bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+function pTwo(t, df) { return ibeta(df / (df + t * t), df / 2, 0.5); }
+function tCrit(df) { var lo = 0, hi = 1e4; for (var i = 0; i < 200; i++) { var m = (lo + hi) / 2; if (pTwo(m, df) > 0.05) lo = m; else hi = m; } return (lo + hi) / 2; }
+
+function calc(x, y) {
+  var n = x.length;
+  if (n < 3) return { ok: false, msg: "Precisa de pelo menos 3 pontos." };
+  var mx = 0, my = 0, i; for (i = 0; i < n; i++) { mx += x[i]; my += y[i]; } mx /= n; my /= n;
+  var sxx = 0, syy = 0, sxy = 0;
+  for (i = 0; i < n; i++) { sxx += (x[i]-mx)*(x[i]-mx); syy += (y[i]-my)*(y[i]-my); sxy += (x[i]-mx)*(y[i]-my); }
+  if (sxx === 0) return { ok: false, msg: "Todos os valores de x são iguais: não dá para traçar a reta." };
+  var a = sxy / sxx, b = my - a * mx, r = syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0;
+  var sqr = a * sxy, sqe = Math.max(syy - sqr, 0), gl = n - 2, qme = sqe / gl, se = Math.sqrt(qme / sxx);
+  var t = se > 1e-12 ? a / se : (Math.abs(a) < 1e-12 ? 0 : (a > 0 ? Infinity : -Infinity));
+  var p = isFinite(t) ? pTwo(Math.abs(t), gl) : 0;
+  var F = qme > 1e-12 ? sqr / qme : Infinity, tc = tCrit(gl);
+  return { ok: true, n: n, mx: mx, my: my, sxx: sxx, syy: syy, sxy: sxy, a: a, b: b, r: r, r2: r * r,
+    sqr: sqr, sqe: sqe, gl: gl, qme: qme, se: se, t: t, p: p, F: F, tc: tc,
+    lo: a - tc * se, hi: a + tc * se, rc: tc / Math.sqrt(gl + tc * tc) };
+}
+function classify(s) {
+  if (s.p < 0.05) return s.r > 0 ? "pos" : "neg";
+  return Math.abs(s.r) < 0.2 ? "neu" : "ns";
+}
+
+/* ---------- formatação pt-BR ---------- */
+var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+function f(v, d) {
+  if (v === undefined || v === null || isNaN(v)) return "–";
+  if (!isFinite(v)) return v > 0 ? "∞" : "−∞";
+  var s = v.toFixed(d === undefined ? 2 : d).replace(".", ",");
+  if (s.charAt(0) === "-" && Number(v.toFixed(d === undefined ? 2 : d)) !== 0) s = "−" + s.slice(1); else if (s.charAt(0) === "-") s = s.slice(1);
+  return s;
+}
+function fp(p) {
+  if (p >= 0.0001) return f(p, 4);
+  if (p === 0) return "≈ 0";
+  var e = p.toExponential(1).split("e"); var ex = String(parseInt(e[1], 10)).split("").map(function (c) { return SUP[c]; }).join("");
+  return e[0].replace(".", ",") + " × 10" + ex;
+}
+function fpShort(p) { return p < 0.001 ? "p < 0,001" : "p = " + f(p, 3); }
+function g(v) { var a = Math.abs(v); return f(v, a >= 100 ? 1 : a >= 10 ? 2 : 3); }
+
+/* ---------- estado ---------- */
+var state = { mode: "A", custom: null, sim: { u: [], z: [], slope: 0.6, noise: 3, n: 12, data: null },
+  ch: { data: null, type: null, revealed: false, hits: 0, tries: 0 },
+  tg: { line: true, band: true, res: false, means: false, grid: true, ext: false, edit: false } };
+var view = null, drag = -1;
+
+function $(id) { return document.getElementById(id); }
+function cur() {
+  if (state.mode === "custom") return state.custom;
+  if (state.mode === "sim") return state.sim.data;
+  if (state.mode === "challenge") return state.ch.data;
+  return PRESETS[state.mode];
+}
+function ensureCustom() {
+  if (state.mode === "custom") return;
+  if (state.mode === "challenge" && !state.ch.revealed) return;
+  var c = cur();
+  state.custom = { xl: c.xl, yl: c.yl, x: c.x.slice(), y: c.y.slice(), q: "", note: "" };
+  setMode("custom", true);
+}
+
+/* ---------- simulador e desafio ---------- */
+function randn() { var u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function r2(v) { return Number(v.toFixed(2)); }
+function simFill() {
+  var s = state.sim; while (s.u.length < 60) { s.u.push(Math.random() * 10); s.z.push(randn()); }
+}
+function simBuild() {
+  var s = state.sim, x = [], y = [];
+  for (var i = 0; i < s.n; i++) { x.push(r2(s.u[i])); y.push(r2(5 + s.slope * s.u[i] + s.noise * s.z[i])); }
+  s.data = { xl: "x (variável)", yl: "y (resposta)", x: x, y: y, q: "Mexa nos controles e veja como o veredito reage.", note: "" };
+}
+function simResample() { state.sim.u = []; state.sim.z = []; simFill(); simBuild(); }
+function genCase(type) {
+  for (var k = 0; k < 800; k++) {
+    var n, slope, noise;
+    if (type === "pos" || type === "neg") { n = 8 + Math.floor(Math.random() * 7); slope = (0.8 + Math.random() * 0.8) * (type === "neg" ? -1 : 1); noise = 1 + Math.random() * 1.5; }
+    else if (type === "neu") { n = 25 + Math.floor(Math.random() * 15); slope = 0; noise = 3; }
+    else { n = 5 + Math.floor(Math.random() * 3); slope = 0.6; noise = 3.5; }
+    var x = [], y = [], i;
+    for (i = 0; i < n; i++) { var u = Math.random() * 10; x.push(r2(u)); y.push(r2(5 + slope * u + noise * randn())); }
+    var s = calc(x, y); if (!s.ok) continue;
+    var ok = (type === "pos" && s.p < 0.01 && s.r > 0.7) || (type === "neg" && s.p < 0.01 && s.r < -0.7) ||
+             (type === "neu" && Math.abs(s.r) < 0.15 && s.p > 0.4) || (type === "ns" && s.p > 0.06 && s.p < 0.3 && Math.abs(s.r) > 0.4);
+    if (ok) return { xl: "x (variável)", yl: "y (resposta)", x: x, y: y, q: "", note: "" };
+  }
+  return { xl: "x", yl: "y", x: [1,2,3,4,5], y: [2,4,5,4,5], q: "", note: "" };
+}
+function newChallenge() {
+  var types = ["pos", "neg", "neu", "ns"]; var t = types[Math.floor(Math.random() * 4)];
+  state.ch.type = t; state.ch.revealed = false; state.ch.data = genCase(t);
+  $("chFeed").textContent = "Observe os pontos, a direção e a quantidade de dados. Depois escolha.";
+}
+
+/* ---------- gráfico ---------- */
+function niceTicks(min, max, count) {
+  var span = max - min || 1, raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag;
+  var step = (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag, t0 = Math.floor(min / step) * step, out = [];
+  for (var v = t0; v <= max + step * 0.5; v += step) out.push(Number(v.toPrecision(12)));
+  while (out[out.length - 1] < max) out.push(Number((out[out.length - 1] + step).toPrecision(12)));
+  while (out[0] > min) out.unshift(Number((out[0] - step).toPrecision(12)));
+  return out;
+}
+function tickFmt(v, step) { var d = step < 1 ? Math.min(3, Math.ceil(-Math.log10(step))) : 0; return f(v, d); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function drawChart(d, s, hideStats) {
+  var svg = $("chart"), box = $("chartbox"), W = Math.max(280, box.clientWidth), H = Math.round(Math.min(470, Math.max(300, W * 0.66)));
+  var L = 58, R = 14, T = 14, B = 50, xs = d.x, ys = d.y, n = xs.length;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("height", H);
+  svg.classList.toggle("editing", state.tg.edit);
+  var out = "";
+  var xmin = n ? Math.min.apply(null, xs) : 0, xmax = n ? Math.max.apply(null, xs) : 10;
+  var ymin = n ? Math.min.apply(null, ys) : 0, ymax = n ? Math.max.apply(null, ys) : 10;
+  if (xmax === xmin) { xmin -= 1; xmax += 1; } if (ymax === ymin) { ymin -= 1; ymax += 1; }
+  var px = (xmax - xmin) * (state.tg.ext ? 0.5 : 0.07), pyb = (ymax - ymin) * 0.09;
+  var pyt = (ymax - ymin) * ((s.ok && !hideStats && state.tg.line) ? 0.32 : 0.09);
+  var tx = niceTicks(xmin - px, xmax + px, Math.max(3, Math.floor((W - L - R) / 80)));
+  var ty = niceTicks(ymin - pyb, ymax + pyt, Math.max(3, Math.floor((H - T - B) / 55)));
+  var x0 = tx[0], x1 = tx[tx.length - 1], y0 = ty[0], y1 = ty[ty.length - 1];
+  var sx = function (v) { return L + (v - x0) / (x1 - x0) * (W - L - R); };
+  var sy = function (v) { return H - B - (v - y0) / (y1 - y0) * (H - T - B); };
+  view = { W: W, H: H, L: L, R: R, T: T, B: B, x0: x0, x1: x1, y0: y0, y1: y1 };
+  out += '<defs><clipPath id="clip"><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '"/></clipPath></defs>';
+  var stx = tx[1] - tx[0], sty = ty[1] - ty[0];
+  if (state.tg.grid) {
+    ty.forEach(function (v) { out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(v) + '" y2="' + sy(v) + '" stroke="var(--grid)"/>'; });
+    tx.forEach(function (v) { out += '<line y1="' + T + '" y2="' + (H - B) + '" x1="' + sx(v) + '" x2="' + sx(v) + '" stroke="var(--grid)"/>'; });
+  }
+  out += '<line x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink-3)"/>';
+  out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="var(--ink-3)"/>';
+  ty.forEach(function (v) { out += '<line x1="' + (L - 4) + '" x2="' + L + '" y1="' + sy(v) + '" y2="' + sy(v) + '" stroke="var(--ink-3)"/><text x="' + (L - 8) + '" y="' + (sy(v) + 4) + '" text-anchor="end">' + tickFmt(v, sty) + '</text>'; });
+  tx.forEach(function (v) { out += '<line y1="' + (H - B) + '" y2="' + (H - B + 4) + '" x1="' + sx(v) + '" x2="' + sx(v) + '" stroke="var(--ink-3)"/><text x="' + sx(v) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + tickFmt(v, stx) + '</text>'; });
+  out += '<text class="ttl" x="' + (L + (W - L - R) / 2) + '" y="' + (H - 10) + '" text-anchor="middle">' + esc(d.xl || "") + '</text>';
+  out += '<text class="ttl" transform="translate(14 ' + (T + (H - T - B) / 2) + ') rotate(-90)" text-anchor="middle">' + esc(d.yl || "") + '</text>';
+
+  out += '<g clip-path="url(#clip)">';
+  if (s.ok && !hideStats) {
+    var line = function (x) { return s.a * x + s.b; };
+    var lx0 = state.tg.ext ? x0 : xmin, lx1 = state.tg.ext ? x1 : xmax;
+    if (n) { lx0 = state.tg.ext ? x0 : Math.min.apply(null, xs); lx1 = state.tg.ext ? x1 : Math.max.apply(null, xs); }
+    var dx0 = Math.min.apply(null, xs), dx1 = Math.max.apply(null, xs);
+    if (state.tg.ext) {
+      out += '<rect x="' + L + '" y="' + T + '" width="' + (sx(dx0) - L) + '" height="' + (H - T - B) + '" fill="var(--surface-2)" opacity=".6"/>';
+      out += '<rect x="' + sx(dx1) + '" y="' + T + '" width="' + (W - R - sx(dx1)) + '" height="' + (H - T - B) + '" fill="var(--surface-2)" opacity=".6"/>';
+    }
+    if (state.tg.means) {
+      out += '<line x1="' + sx(s.mx) + '" x2="' + sx(s.mx) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink-3)" stroke-dasharray="4 4"/>';
+      out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(s.my) + '" y2="' + sy(s.my) + '" stroke="var(--ink-3)" stroke-dasharray="4 4"/>';
+    }
+    if (state.tg.band && state.tg.line) {
+      var up = [], dn = [], k, N = 48;
+      for (k = 0; k <= N; k++) {
+        var xv = lx0 + (lx1 - lx0) * k / N, h = s.tc * Math.sqrt(s.qme * (1 / s.n + (xv - s.mx) * (xv - s.mx) / s.sxx));
+        up.push(sx(xv).toFixed(1) + "," + sy(line(xv) + h).toFixed(1)); dn.unshift(sx(xv).toFixed(1) + "," + sy(line(xv) - h).toFixed(1));
+      }
+      out += '<polygon points="' + up.concat(dn).join(" ") + '" fill="var(--band)" stroke="none"/>';
+    }
+    if (state.tg.res) {
+      for (var i = 0; i < n; i++) out += '<line x1="' + sx(xs[i]) + '" x2="' + sx(xs[i]) + '" y1="' + sy(ys[i]) + '" y2="' + sy(line(xs[i])) + '" stroke="var(--fit)" stroke-width="1.5" opacity=".8"/>';
+    }
+    if (state.tg.line) {
+      if (state.tg.ext) {
+        out += '<line x1="' + sx(lx0) + '" y1="' + sy(line(lx0)) + '" x2="' + sx(lx1) + '" y2="' + sy(line(lx1)) + '" stroke="var(--fit)" stroke-width="2" stroke-dasharray="6 5"/>';
+      }
+      out += '<line x1="' + sx(dx0) + '" y1="' + sy(line(dx0)) + '" x2="' + sx(dx1) + '" y2="' + sy(line(dx1)) + '" stroke="var(--fit)" stroke-width="2.5" stroke-linecap="round"/>';
+    }
+  }
+  for (var j = 0; j < n; j++) out += '<circle data-i="' + j + '" cx="' + sx(xs[j]) + '" cy="' + sy(ys[j]) + '" r="5.5" fill="var(--pt)" stroke="var(--surface)" stroke-width="2"/>';
+  out += '</g>';
+
+  if (s.ok && !hideStats && state.tg.line) {
+    var l1 = "y = " + f(s.a, 2) + "x " + (s.b < 0 ? "− " : "+ ") + f(Math.abs(s.b), 2);
+    var l2 = "R² = " + f(s.r2, 3) + "   r = " + f(s.r, 3), l3 = fpShort(s.p) + "   n = " + s.n;
+    var wbox = Math.max(l1.length, l2.length, l3.length) * 7.4 + 18, left = s.a >= 0, bx = left ? L + 8 : W - R - 8 - wbox;
+    out += '<rect x="' + bx + '" y="' + (T + 8) + '" width="' + wbox + '" height="58" rx="6" fill="var(--surface)" stroke="var(--line)"/>';
+    [l1, l2, l3].forEach(function (t, q) { out += '<text class="ann" x="' + (bx + 9) + '" y="' + (T + 26 + q * 16) + '">' + esc(t) + '</text>'; });
+  }
+  svg.innerHTML = out;
+}
+
+/* ---------- renderização ---------- */
+var VERDICT = {
+  pos: { c: "ok", t: "↗ Correlação positiva significativa", d: "Quando x aumenta, y tende a aumentar, e é pouco provável que isso seja só acaso (p < 0,05)." },
+  neg: { c: "ok", t: "↘ Correlação negativa significativa", d: "Quando x aumenta, y tende a diminuir, e é pouco provável que isso seja só acaso (p < 0,05)." },
+  neu: { c: "neu", t: "→ Sem relação linear detectável", d: "r está perto de zero e p é alto. Os dados não mostram que x e y andam juntos em linha reta." },
+  ns:  { c: "warn", t: "⚠ Tendência, mas não significativa", d: "Há uma inclinação, mas com tão poucos dados ela pode ser acaso (p ≥ 0,05). Faltam pontos, não necessariamente falta relação." }
+};
+
+function render() {
+  var d = cur(), s = calc(d.x, d.y), hide = state.mode === "challenge" && !state.ch.revealed;
+  $("xl").value !== d.xl && ($("xl").value = d.xl || ""); $("yl").value !== d.yl && ($("yl").value = d.yl || "");
+  $("question").textContent = d.q || ""; $("question").hidden = !d.q;
+  $("caseNote").textContent = (state.mode === "A" || state.mode === "B" || state.mode === "C" || state.mode === "D") ? d.note : "";
+  $("stats").hidden = hide || !s.ok;
+  var v = $("verdict");
+  if (hide) { v.className = "verdict neu"; v.innerHTML = '<div class="t">Qual é o veredito?</div><div class="d">Os números ficam escondidos até você responder.</div>'; }
+  else if (!s.ok) { v.className = "verdict warn"; v.innerHTML = '<div class="t">Faltam dados</div><div class="d">' + esc(s.msg) + '</div>'; }
+  else {
+    var k = classify(s), V = VERDICT[k], ex = "";
+    ex = " Para cada +1 em x, y muda em média " + f(s.a, 3) + " (IC 95%: " + f(s.lo, 3) + " a " + f(s.hi, 3) + (s.lo < 0 && s.hi > 0 ? "; o intervalo inclui o zero" : "") + ").";
+    v.className = "verdict " + V.c; v.innerHTML = '<div class="t">' + V.t + '</div><div class="d">' + V.d + ex + '</div>';
+  }
+  if (s.ok && !hide) {
+    var items = [["r", f(s.r, 3)], ["R²", f(s.r2, 3)], ["inclinação a", f(s.a, 3)], ["intercepto b", f(s.b, 3)],
+                 ["n", String(s.n)], ["t", f(s.t, 2)], ["valor-p", fp(s.p)], ["F", f(s.F, 2)]];
+    $("grid").innerHTML = items.map(function (it) { return '<div class="stat"><div class="k">' + it[0] + '</div><div class="v">' + it[1] + '</div></div>'; }).join("");
+    var pct = function (x) { return Math.min(100, Math.max(0, x * 100)); };
+    var ar = Math.abs(s.r), pass = ar > s.rc;
+    $("meter").innerHTML = '<h2>Quão forte o r precisa ser com n = ' + s.n + '?</h2><div class="track"><div class="fill" style="width:' + pct(ar) + '%;background:' + (pass ? 'var(--ok)' : 'var(--warn)') + '"></div>' +
+      '<div class="crit" style="left:' + pct(s.rc) + '%"></div><div class="lab1" style="left:' + Math.min(80, Math.max(20, pct(s.rc))) + '%">r crítico ' + f(s.rc, 2) + '</div>' +
+      '<div class="lab2" style="left:' + Math.min(86, Math.max(14, pct(ar))) + '%">|r| = ' + f(ar, 2) + '</div></div>' +
+      '<p class="note" style="margin-top:0">' + (pass ? "|r| passou do r crítico: significativo a 5%." : "|r| não passou do r crítico: com este n, o acaso explica o padrão.") + ' O r crítico cai quando n cresce.</p>';
+  }
+  drawChart(d, s, hide);
+  $("chartHint").textContent = state.tg.edit ? "Toque no gráfico para adicionar um ponto, arraste para mover, dê duplo toque num ponto para remover." : "";
+  renderSteps(d, s, hide); renderDev(d, s, hide);
+  if (document.activeElement && document.activeElement.closest && !document.activeElement.closest("#dtab")) renderTable(); else syncTable();
+}
+
+function renderSteps(d, s, hide) {
+  var t = $("steps");
+  if (hide) { t.innerHTML = '<tr><td class="hint">Disponível depois da resposta.</td></tr>'; return; }
+  if (!s.ok) { t.innerHTML = '<tr><td class="hint">' + esc(s.msg) + '</td></tr>'; return; }
+  var last = d.x.length + 1, X = "A2:A" + last, Y = "B2:B" + last;
+  var rows = [
+    ["n", "número de pontos", String(s.n), "COUNT(" + X + ")"],
+    ["x̄", "Σx / n", f(s.mx, 4), "AVERAGE(" + X + ")"],
+    ["ȳ", "Σy / n", f(s.my, 4), "AVERAGE(" + Y + ")"],
+    ["Sxx", "Σ(x − x̄)²", f(s.sxx, 4), "DEVSQ(" + X + ")"],
+    ["Syy = SQ total", "Σ(y − ȳ)²", f(s.syy, 4), "DEVSQ(" + Y + ")"],
+    ["Sxy", "Σ(x − x̄)(y − ȳ)", f(s.sxy, 4), "SUMPRODUCT(" + X + "; " + Y + ") − n·x̄·ȳ"],
+    ["a (inclinação)", "Sxy / Sxx", f(s.a, 4), "SLOPE(" + Y + "; " + X + ")", 1],
+    ["b (intercepto)", "ȳ − a·x̄", f(s.b, 4), "INTERCEPT(" + Y + "; " + X + ")", 1],
+    ["r", "Sxy / √(Sxx·Syy)", f(s.r, 4), "CORREL(" + X + "; " + Y + ")", 1],
+    ["R²", "r²", f(s.r2, 4), "r^2"],
+    ["SQ regressão", "a · Sxy", f(s.sqr, 4), "a * Sxy"],
+    ["SQ resíduo", "Syy − SQ regressão", f(s.sqe, 4), "Syy - SQ regressão"],
+    ["gl", "n − 2", String(s.gl), "n - 2"],
+    ["QM resíduo", "SQ resíduo / gl", f(s.qme, 4), "SQ resíduo / gl"],
+    ["EP(a)", "√(QM resíduo / Sxx)", f(s.se, 4), "RAIZ(QM resíduo / Sxx)"],
+    ["t", "a / EP(a)", f(s.t, 3), "a / EP(a)", 1],
+    ["valor-p", "P(|T| ≥ |t|), T com gl graus", fp(s.p), "TDIST(ABS(t); gl; 2)", 1],
+    ["F", "SQ regressão / QM resíduo (= t²)", f(s.F, 3), "FDIST(F; 1; gl)"],
+    ["t crítico", "valor de t com 5% nas duas caudas", f(s.tc, 4), "TINV(0,05; gl)"],
+    ["IC 95% de a", "a ± t crítico · EP(a)", "[" + f(s.lo, 3) + " ; " + f(s.hi, 3) + "]", "a ± TINV(0,05; gl) * EP(a)"],
+    ["r crítico", "tc / √(gl + tc²)", f(s.rc, 4), "tc / RAIZ(gl + tc^2)"]
+  ];
+  t.innerHTML = '<tr><th>Passo</th><th>Fórmula</th><th class="num">Valor</th><th>No Numbers</th></tr>' +
+    rows.map(function (r) { return '<tr' + (r[4] ? ' class="key"' : "") + '><td>' + r[0] + '</td><td class="fm">' + r[1] + '</td><td class="num">' + r[2] + '</td><td class="fm">' + r[3] + '</td></tr>'; }).join("");
+}
+
+function renderDev(d, s, hide) {
+  var t = $("dev");
+  if (hide || !s.ok) { t.innerHTML = ""; return; }
+  var rows = '<tr><th class="num">x</th><th class="num">y</th><th class="num">x − x̄</th><th class="num">y − ȳ</th><th class="num">(x − x̄)²</th><th class="num">(y − ȳ)²</th><th class="num">(x − x̄)(y − ȳ)</th><th class="num">ŷ</th><th class="num">resíduo</th></tr>';
+  var sums = [0, 0, 0];
+  d.x.forEach(function (x, i) {
+    var y = d.y[i], dx = x - s.mx, dy = y - s.my, yh = s.a * x + s.b; sums[0] += dx * dx; sums[1] += dy * dy; sums[2] += dx * dy;
+    rows += '<tr><td class="num">' + f(x, 2) + '</td><td class="num">' + f(y, 2) + '</td><td class="num">' + f(dx, 3) + '</td><td class="num">' + f(dy, 3) + '</td><td class="num">' + f(dx * dx, 3) + '</td><td class="num">' + f(dy * dy, 3) + '</td><td class="num">' + f(dx * dy, 3) + '</td><td class="num">' + f(yh, 3) + '</td><td class="num">' + f(y - yh, 3) + '</td></tr>';
+  });
+  rows += '<tr class="key"><td colspan="4">Soma (Σ)</td><td class="num">' + f(sums[0], 3) + '</td><td class="num">' + f(sums[1], 3) + '</td><td class="num">' + f(sums[2], 3) + '</td><td></td><td></td></tr>';
+  t.innerHTML = rows;
+}
+
+/* ---------- tabela de dados ---------- */
+function renderTable() {
+  var d = cur(), t = $("dtab"), ro = state.mode === "challenge" && !state.ch.revealed;
+  var h = '<tr><th>#</th><th>x</th><th>y</th><th></th></tr>';
+  d.x.forEach(function (x, i) {
+    h += '<tr><td class="num">' + (i + 1) + '</td><td><input type="text" inputmode="decimal" data-c="x" data-i="' + i + '" value="' + f(x, 6).replace(/,?0+$/, "") + '" aria-label="x da linha ' + (i + 1) + '"' + (ro ? " disabled" : "") + '></td>' +
+      '<td><input type="text" inputmode="decimal" data-c="y" data-i="' + i + '" value="' + f(d.y[i], 6).replace(/,?0+$/, "") + '" aria-label="y da linha ' + (i + 1) + '"' + (ro ? " disabled" : "") + '></td>' +
+      '<td><button class="xbtn" data-del="' + i + '" aria-label="Remover linha ' + (i + 1) + '"' + (ro ? " disabled" : "") + '>×</button></td></tr>';
+  });
+  t.innerHTML = h;
+}
+function syncTable() {
+  var d = cur(), ins = document.querySelectorAll("#dtab input");
+  if (ins.length !== d.x.length * 2) { renderTable(); return; }
+  Array.prototype.forEach.call(ins, function (el) {
+    if (el === document.activeElement) return;
+    var v = d[el.dataset.c][Number(el.dataset.i)]; el.value = f(v, 6).replace(/,?0+$/, "");
+  });
+}
+function parseNum(sv) { var n = parseFloat(String(sv).trim().replace(",", ".")); return isFinite(n) ? n : NaN; }
+
+/* ---------- modos ---------- */
+function setMode(m, keep) {
+  state.mode = m;
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === m)); });
+  $("simPanel").hidden = m !== "sim"; $("chPanel").hidden = m !== "challenge";
+  if (m === "custom" && !state.custom) state.custom = { xl: PRESETS.A.xl, yl: PRESETS.A.yl, x: PRESETS.A.x.slice(), y: PRESETS.A.y.slice(), q: "Edite a tabela, cole seus dados ou toque no gráfico.", note: "" };
+  if (m === "sim" && !keep) { simFill(); simBuild(); syncSim(); }
+  if (m === "challenge" && !keep) newChallenge();
+  if (!keep) { $("repOut").textContent = ""; $("strip").innerHTML = ""; }
+  render(); renderTable();
+}
+function syncSim() {
+  var s = state.sim; $("oSlope").textContent = f(s.slope, 1); $("oNoise").textContent = f(s.noise, 1); $("oN").textContent = String(s.n);
+}
+function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 1800); }
+function copyText(txt, ok) {
+  var done = function () { toast(ok); };
+  var fb = function () { var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { toast("Não foi possível copiar"); } document.body.removeChild(ta); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb); else fb();
+}
+
+/* ---------- eventos ---------- */
+Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) { b.addEventListener("click", function () { setMode(b.dataset.mode); }); });
+Array.prototype.forEach.call(document.querySelectorAll(".tog"), function (b) {
+  b.addEventListener("click", function () { var k = b.dataset.t; state.tg[k] = !state.tg[k]; b.setAttribute("aria-pressed", String(state.tg[k])); render(); });
+});
+$("xl").addEventListener("input", function () { ensureCustom(); if (state.mode === "custom") { state.custom.xl = $("xl").value; render(); } });
+$("yl").addEventListener("input", function () { ensureCustom(); if (state.mode === "custom") { state.custom.yl = $("yl").value; render(); } });
+
+$("dtab").addEventListener("input", function (e) {
+  var el = e.target; if (!el.dataset || !el.dataset.c) return;
+  var v = parseNum(el.value); el.classList.toggle("bad", isNaN(v)); if (isNaN(v)) return;
+  ensureCustom(); var d = state.custom; d[el.dataset.c][Number(el.dataset.i)] = v; renderNoTable();
+});
+function renderNoTable() { var d = cur(), s = calc(d.x, d.y), hide = false; render(); }
+$("dtab").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-del]"); if (!b) return; ensureCustom(); var i = Number(b.dataset.del);
+  state.custom.x.splice(i, 1); state.custom.y.splice(i, 1); render(); renderTable();
+});
+$("addRow").addEventListener("click", function () {
+  ensureCustom(); if (state.mode !== "custom") return; var d = state.custom, n = d.x.length;
+  var nx = n ? d.x[n - 1] + (n > 1 ? d.x[n - 1] - d.x[n - 2] : 1) : 1; d.x.push(Number(nx.toFixed(4))); d.y.push(n ? d.y[n - 1] : 0); render(); renderTable();
+});
+$("usePaste").addEventListener("click", function () {
+  var xs = [], ys = [];
+  $("paste").value.split(/\r?\n/).forEach(function (ln) {
+    ln = ln.trim(); if (!ln) return; var tk = ln.split(/[\t;]+|\s+/).filter(Boolean);
+    if (tk.length === 1 && tk[0].indexOf(",") > -1) tk = tk[0].split(",");
+    if (tk.length < 2) return; var a = parseNum(tk[0]), b = parseNum(tk[1]); if (isNaN(a) || isNaN(b)) return; xs.push(a); ys.push(b);
+  });
+  if (xs.length < 3) { $("pasteMsg").textContent = "Não encontrei pelo menos 3 linhas com dois números."; return; }
+  var c = cur(); state.custom = { xl: c.xl, yl: c.yl, x: xs, y: ys, q: "", note: "" }; $("pasteMsg").textContent = xs.length + " pontos carregados.";
+  setMode("custom", true);
+});
+
+/* clique/arraste no gráfico */
+function toData(e) {
+  var r = $("chart").getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, v = view;
+  var X = v.x0 + (px - v.L) / (v.W - v.L - v.R) * (v.x1 - v.x0), Y = v.y0 + (v.H - v.B - py) / (v.H - v.T - v.B) * (v.y1 - v.y0);
+  var stp = function (a, b) { var rg = b - a, st = Math.pow(10, Math.floor(Math.log10(rg)) - 2); return st; };
+  return { x: Number((Math.round(X / stp(v.x0, v.x1)) * stp(v.x0, v.x1)).toFixed(6)), y: Number((Math.round(Y / stp(v.y0, v.y1)) * stp(v.y0, v.y1)).toFixed(6)) };
+}
+var svgEl = $("chart");
+svgEl.addEventListener("pointerdown", function (e) {
+  if (!state.tg.edit || !view) return;
+  if (state.mode === "challenge" && !state.ch.revealed) return;
+  var idx = e.target.dataset && e.target.dataset.i !== undefined ? Number(e.target.dataset.i) : -1;
+  ensureCustom(); if (state.mode !== "custom") return;
+  if (idx < 0) { var p = toData(e); state.custom.x.push(p.x); state.custom.y.push(p.y); idx = state.custom.x.length - 1; render(); renderTable(); }
+  drag = idx; svgEl.setPointerCapture(e.pointerId); e.preventDefault();
+});
+svgEl.addEventListener("pointermove", function (e) {
+  if (drag >= 0 && state.mode === "custom") {
+    var p = toData(e); state.custom.x[drag] = p.x; state.custom.y[drag] = p.y; render(); return;
+  }
+  var t = e.target, tip = $("tip");
+  if (t.dataset && t.dataset.i !== undefined) {
+    var d = cur(), i = Number(t.dataset.i), s = calc(d.x, d.y), box = $("chartbox").getBoundingClientRect();
+    var yh = s.ok ? s.a * d.x[i] + s.b : NaN;
+    tip.textContent = "x = " + f(d.x[i], 2) + "  y = " + f(d.y[i], 2) + (s.ok ? "  ŷ = " + f(yh, 2) + "  resíduo = " + f(d.y[i] - yh, 2) : "");
+    tip.hidden = false; tip.style.left = Math.min(box.width - tip.offsetWidth - 4, Math.max(4, e.clientX - box.left + 10)) + "px"; tip.style.top = Math.max(4, e.clientY - box.top - 34) + "px";
+  } else tip.hidden = true;
+});
+svgEl.addEventListener("pointerup", function () { drag = -1; renderTable(); });
+svgEl.addEventListener("pointerleave", function () { $("tip").hidden = true; });
+svgEl.addEventListener("dblclick", function (e) {
+  if (!state.tg.edit) return; var t = e.target; if (!(t.dataset && t.dataset.i !== undefined)) return;
+  ensureCustom(); var i = Number(t.dataset.i); state.custom.x.splice(i, 1); state.custom.y.splice(i, 1); render(); renderTable();
+});
+
+/* simulador */
+["sSlope", "sNoise", "sN"].forEach(function (id) {
+  $(id).addEventListener("input", function () {
+    var s = state.sim; s.slope = parseFloat($("sSlope").value); s.noise = parseFloat($("sNoise").value); s.n = parseInt($("sN").value, 10);
+    simBuild(); syncSim(); render(); renderTable();
+  });
+});
+$("simNew").addEventListener("click", function () { simResample(); render(); renderTable(); });
+$("simRep").addEventListener("click", function () {
+  var s = state.sim, ok = 0, html = "";
+  for (var k = 0; k < 20; k++) {
+    var x = [], y = [];
+    for (var i = 0; i < s.n; i++) { var u = Math.random() * 10; x.push(u); y.push(5 + s.slope * u + s.noise * randn()); }
+    var c = calc(x, y), sig = c.ok && c.p < 0.05; if (sig) ok++; html += '<span class="' + (sig ? "s1" : "s0") + '" title="' + (c.ok ? fpShort(c.p) : "") + '"></span>';
+  }
+  $("strip").innerHTML = html;
+  $("repOut").textContent = "Em 20 réplicas com relação verdadeira " + f(s.slope, 1) + ", ruído " + f(s.noise, 1) + " e n = " + s.n + ", " + ok + " deram resultado significativo (verde).";
+});
+
+/* desafio */
+$("chBtns").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-ans]"); if (!b || state.ch.revealed) return;
+  var ch = state.ch, ok = b.dataset.ans === ch.type; ch.revealed = true; ch.tries++; if (ok) ch.hits++;
+  var names = { pos: "positiva", neg: "negativa", neu: "neutra", ns: "tendência não significativa" };
+  $("chFeed").textContent = (ok ? "Acertou! " : "Não foi dessa vez. ") + "Era um caso de " + names[ch.type] + ". Veja o veredito e o passo a passo.";
+  render();
+});
+$("chNext").addEventListener("click", function () { newChallenge(); render(); renderTable(); });
+
+/* copiar */
+$("copyCap").addEventListener("click", function () {
+  var d = cur(), s = calc(d.x, d.y); if (!s.ok) { toast("Faltam dados"); return; }
+  var txt = "Figura 1. Relação entre " + (d.yl || "y") + " e " + (d.xl || "x") + " (n = " + s.n + "). A linha contínua é a regressão linear por mínimos quadrados: y = " + f(s.a, 2) + "x " + (s.b < 0 ? "− " : "+ ") + f(Math.abs(s.b), 2) + " (R² = " + f(s.r2, 3) + "; r = " + f(s.r, 3) + "; " + fpShort(s) + "). A banda sombreada é o intervalo de confiança de 95% da reta.";
+  function fpShort(s2) { return s2.p < 0.001 ? "p < 0,001" : "p = " + f(s2.p, 3); }
+  copyText(txt, "Legenda copiada");
+});
+$("copyCsv").addEventListener("click", function () { var d = cur(); copyText(d.x.map(function (x, i) { return x + "\t" + d.y[i]; }).join("\n"), "Dados copiados"); });
+
+window.addEventListener("resize", function () { render(); });
+if (window.ResizeObserver) new ResizeObserver(function () { drawNow(); }).observe($("chartbox"));
+var rz = 0; function drawNow() { var d = cur(); var s = calc(d.x, d.y); var w = $("chartbox").clientWidth; if (w !== rz) { rz = w; drawChart(d, s, state.mode === "challenge" && !state.ch.revealed); } }
+
+render(); renderTable(); syncSim();
+})();
+</script>
+</body>
+</html>

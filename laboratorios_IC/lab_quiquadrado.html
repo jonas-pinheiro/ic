@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratório de Qui-quadrado · Análises · IC Junior · Colégio Interativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+<style>
+/* Conceito: bancada de laboratório. Barras e contas à esquerda, veredito à direita. O traço laranja é sempre "o esperado". */
+:root {
+  --navy: #0d2b4e; --navy-mid: #1a4070; --teal: #2a9d8f; --teal-lt: #e6f7f5; --amber: #e9c46a;
+  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #f4f6f9;
+  --ink: #1c2a3a; --ink-2: #5a6a7a; --ink-3: #5a6a7a; --line: #dce3ec; --grid: #dce3ec;
+  --pt: #2a9d8f; --fit: #e9c46a; --fit-soft: rgba(233,196,106,.38);
+  --c1: #2a78d6; --c2: #12968a; --c3: #6250d6; --c4: #c79212; --c5: #c23d7a; --c6: #66768a;
+  --ok: #1a6f64; --ok-bg: #e6f7f5; --warn: #a07800; --warn-bg: #fff8e1; --neu: #2d5a9e; --neu-bg: #eef3fa;
+  --accent: #2a9d8f; --accent-ink: #ffffff;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.navbar { position: sticky; top: 0; z-index: 100; height: 60px; background: var(--navy); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; }
+.navbar-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.navbar-brand img { height: 36px; width: auto; }
+.navbar-brand span { font-size: 0.95rem; font-weight: 700; color: #fff; }
+.navbar-breadcrumb { font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+.navbar-breadcrumb a { color: rgba(255,255,255,0.6); text-decoration: none; }
+.navbar-breadcrumb a:hover { color: var(--teal-lt); }
+.navbar-breadcrumb span { color: rgba(255,255,255,0.9); }
+.back-link { display: inline-block; font-size: 13px; font-weight: 600; color: var(--teal); text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+footer.site-footer { text-align: center; font-size: 0.78rem; color: var(--ink-2); padding: 2rem 1.5rem; border-top: 1px solid var(--line); margin-top: 8px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
+  padding-bottom: 40px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+h1 { font-size: 26px; line-height: 1.15; margin: 0; letter-spacing: -.01em; text-wrap: balance; color: var(--navy); font-weight: 800; }
+h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: .02em; color: var(--navy); font-weight: 600; }
+p { margin: 0; }
+.sub { color: var(--ink-2); max-width: 70ch; margin-top: 6px; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cases { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cases .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; min-height: 40px; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.lab { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+.tools .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
+.tog { border: 1px solid var(--line); background: var(--surface-2); border-radius: 6px; padding: 6px 10px; min-height: 36px; font-size: 13px; }
+.tog[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chartbox { position: relative; }
+svg#chart { display: block; width: 100%; background: var(--surface); }
+svg#chart.editing { touch-action: none; }
+svg text { font-family: var(--font-mono); font-size: 12px; fill: var(--ink-2); }
+svg text.ttl { font-family: var(--font-ui); font-size: 13px; fill: var(--ink); font-weight: 500; }
+svg text.ann { fill: var(--ink); font-size: 12.5px; }
+svg text.val { fill: var(--ink); font-weight: 500; font-size: 12.5px; }
+svg text.sm { font-size: 11px; fill: var(--ink-3); }
+svg text.hot { fill: var(--fit); font-weight: 600; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); font-family: var(--font-mono); font-size: 12px; padding: 6px 8px; border-radius: 6px; white-space: nowrap; z-index: 3; line-height: 1.45; }
+.axes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+@media (max-width: 560px) { .axes { grid-template-columns: 1fr; } }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+input[type="text"], textarea { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 8px 10px; font-size: 16px; min-width: 0; width: 100%; }
+textarea { font-family: var(--font-mono); font-size: 14px; min-height: 90px; }
+.hint { font-size: 12.5px; color: var(--ink-3); margin-top: 8px; }
+.verdict { border-radius: 8px; padding: 12px 14px; border: 1px solid transparent; }
+.verdict .t { font-weight: 600; font-size: 17px; }
+.verdict .d { margin-top: 4px; font-size: 14px; color: var(--ink); }
+.verdict.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.verdict.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+.verdict.neu { background: var(--neu-bg); color: var(--neu); border-color: var(--neu); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+@media (max-width: 560px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.stat .k { font-size: 12px; color: var(--ink-3); }
+.stat .v { font-family: var(--font-mono); font-size: 16px; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.meter { margin-top: 14px; }
+.meter .track { position: relative; height: 12px; background: var(--surface-2); border-radius: 6px; margin: 22px 0 22px; }
+.meter .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--pt); }
+.meter .crit { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--fit); }
+.meter .lab1, .meter .lab2 { position: absolute; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.meter .lab1 { top: -22px; transform: translateX(-50%); color: var(--fit); }
+.meter .lab2 { top: 16px; transform: translateX(-50%); color: var(--ink-2); }
+.note { font-size: 13.5px; color: var(--ink-2); margin-top: 10px; }
+.q { font-weight: 500; color: var(--ink); }
+.hyp { font-size: 13px; color: var(--ink-2); margin: 2px 0 10px; font-family: var(--font-mono); }
+.panel { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sl { display: grid; grid-template-columns: 150px 1fr 54px; gap: 8px; align-items: center; font-size: 13.5px; margin-bottom: 4px; }
+@media (max-width: 560px) { .sl { grid-template-columns: 110px 1fr 46px; } }
+.sl input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+.sl output { font-family: var(--font-mono); text-align: right; }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 8px 14px; min-height: 40px; font-weight: 500; }
+.btn.alt { background: transparent; color: var(--accent); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.strip span { width: 22px; height: 22px; border-radius: 4px; display: inline-block; }
+.strip .s1 { background: var(--ok); } .strip .s0 { background: var(--warn); opacity: .55; }
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: left; font-weight: 500; color: var(--ink-3); border-bottom: 1px solid var(--line); padding: 6px 8px; white-space: nowrap; }
+td { border-bottom: 1px solid var(--grid); padding: 5px 8px; vertical-align: middle; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.fm { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); }
+tr.key td { background: var(--surface-2); font-weight: 600; }
+.dtab input { padding: 5px 8px; font-family: var(--font-mono); font-size: 15px; width: 100%; min-width: 74px; }
+.dtab input.lbl { font-family: var(--font-ui); font-size: 14px; min-width: 110px; }
+.dtab input.bad { border-color: var(--fit); }
+details.card summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.chk { display: grid; gap: 6px; margin-top: 10px; }
+.chk label { display: flex; gap: 10px; align-items: flex-start; }
+.chk input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--surface); padding: 8px 14px; border-radius: 8px; font-size: 14px; z-index: 20; }
+.scorechip { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
+.small { padding: 6px 10px; min-height: 36px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="navbar">
+  <a href="../index.html" class="navbar-brand">
+    <img src="../logo_interativa_fundoescuro.webp" alt="Colégio Interativa">
+    <span>IC Junior</span>
+  </a>
+  <div class="navbar-breadcrumb"><a href="../index.html">Início</a> / <a href="../analises.html">Análises</a> / <span>Qui-quadrado</span></div>
+</div>
+<div class="wrap">
+  <a href="../analises.html" class="back-link">← Voltar para Análises</a>
+  <header>
+    <h1>Laboratório de Qui-quadrado</h1>
+    <p class="sub">Compare o que você contou com o que esperaria só pelo acaso. Escolha um caso, mude as contagens ou crie a sua tabela e veja o χ², o valor-p e a decisão se formarem.</p>
+  </header>
+
+  <nav class="cases" aria-label="Casos">
+    <button class="chip" data-mode="A" aria-pressed="true">Embaúba: há associação</button>
+    <button class="chip" data-mode="B" aria-pressed="false">Aroeira: sem associação</button>
+    <button class="chip" data-mode="C" aria-pressed="false">Poucos dados</button>
+    <button class="chip" data-mode="D" aria-pressed="false">O dado</button>
+    <button class="chip" data-mode="E" aria-pressed="false">Mendel 3:1</button>
+    <button class="chip" data-mode="F" aria-pressed="false">Tabela 3×2</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="chip" data-mode="custom" aria-pressed="false">Meus dados</button>
+    <button class="chip" data-mode="sim" aria-pressed="false">Simulador</button>
+    <button class="chip" data-mode="challenge" aria-pressed="false">Desafio</button>
+  </nav>
+
+  <section class="lab">
+    <div class="card" id="chartCard">
+      <div class="tools" role="group" aria-label="Visualização">
+        <button class="tog" data-v="cnt" aria-pressed="true">Contagens</button>
+        <button class="tog" data-v="prop" aria-pressed="false">Proporções</button>
+        <button class="tog" data-v="dist" aria-pressed="false" id="vDist">Distribuição de χ²</button>
+        <span class="sep" aria-hidden="true" id="toolSep"></span>
+        <button class="tog" data-t="exp" aria-pressed="true">Esperado</button>
+        <button class="tog" data-t="contr" aria-pressed="false">Contribuições</button>
+        <button class="tog" data-t="res" aria-pressed="false">Resíduos</button>
+        <button class="tog" data-t="grid" aria-pressed="true">Grade</button>
+        <button class="tog" data-t="edit" aria-pressed="false">Arrastar barras</button>
+      </div>
+      <div class="chartbox" id="chartbox">
+        <svg id="chart" role="img" aria-label="Gráfico de barras com contagens observadas e esperadas"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <p class="hint" id="chartHint"></p>
+      <div class="axes">
+        <label class="f" for="rl"><span id="rlLab">Variável das linhas (grupos)</span><input type="text" id="rl" autocomplete="off"></label>
+        <label class="f" for="cl" id="clWrap"><span>Variável das colunas (resultado)</span><input type="text" id="cl" autocomplete="off"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn alt" id="copyCap">Copiar legenda da figura</button>
+        <button class="btn alt" id="copyCsv">Copiar dados</button>
+      </div>
+    </div>
+
+    <div class="card" id="side">
+      <p class="note q" id="question" style="margin:0 0 4px"></p>
+      <p class="hyp" id="hyp"></p>
+      <div id="verdict" class="verdict neu"></div>
+      <div id="stats"><div class="grid" id="grid"></div>
+        <div class="meter" id="meter"></div>
+      </div>
+      <p class="note" id="caseNote"></p>
+
+      <div class="panel" id="simPanel" hidden>
+        <h2>Simulador de amostras</h2>
+        <div class="sl"><label for="sP1">Taxa real no grupo 1</label><input type="range" id="sP1" min="5" max="95" step="1" value="70"><output id="oP1"></output></div>
+        <div class="sl"><label for="sP2">Taxa real no grupo 2</label><input type="range" id="sP2" min="5" max="95" step="1" value="30"><output id="oP2"></output></div>
+        <div class="sl"><label for="sN">Sementes por grupo (n)</label><input type="range" id="sN" min="5" max="100" step="1" value="20"><output id="oN"></output></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="simNew">Nova amostra</button>
+          <button class="btn alt" id="simRep">Repetir 20 amostras</button>
+        </div>
+        <p class="note" id="repOut"></p>
+        <div class="strip" id="strip"></div>
+        <p class="hint">Cada amostra é um experimento novo com as mesmas taxas reais. Ponha as duas taxas iguais: ainda assim cerca de 1 amostra em 20 dá p &lt; 0,05 por puro acaso.</p>
+      </div>
+
+      <div class="panel" id="chPanel" hidden>
+        <h2>Desafio: o que o teste diz?</h2>
+        <div class="row" id="chBtns">
+          <button class="btn alt" data-ans="sig">Associação significativa</button>
+          <button class="btn alt" data-ans="ns">Sem associação significativa</button>
+          <button class="btn alt" data-ans="small">χ² não é confiável (esperado &lt; 5)</button>
+        </div>
+        <p class="note" id="chFeed"></p>
+        <div class="row"><button class="btn" id="chNext">Próximo desafio</button><span class="scorechip" id="chScore"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div class="card" id="dataCard">
+      <h2>Dados (contagens)</h2>
+      <div class="row" id="typeRow" style="margin-bottom:10px" hidden>
+        <button class="chip small" data-type="ind" aria-pressed="true">Tabela (independência)</button>
+        <button class="chip small" data-type="fit" aria-pressed="false">Uma variável (aderência)</button>
+      </div>
+      <div class="tablewrap dtab"><table id="dtab"></table></div>
+      <div class="row" style="margin-top:10px" id="structRow">
+        <button class="btn alt small" id="addRow">+ linha</button>
+        <button class="btn alt small" id="delRow">− linha</button>
+        <button class="btn alt small" id="addCol">+ coluna</button>
+        <button class="btn alt small" id="delCol">− coluna</button>
+        <button class="btn alt small" id="resetCase">Voltar ao exemplo</button>
+      </div>
+      <label class="f" for="paste" style="margin-top:12px">Colar uma tabela (com ou sem nomes), separada por tab, espaço ou ponto e vírgula
+        <textarea id="paste" placeholder=";Germinou;Não germinou&#10;Luz;14;6&#10;Escuro;3;17"></textarea></label>
+      <div class="row" style="margin-top:8px"><button class="btn" id="usePaste">Usar dados colados</button><span class="hint" id="pasteMsg"></span></div>
+    </div>
+    <div class="card">
+      <h2>Passo a passo do cálculo</h2>
+      <div class="tablewrap"><table id="steps"></table></div>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>Tabela de cálculo (o que se faz à mão, célula por célula)</summary>
+    <div class="tablewrap" style="margin-top:10px"><table id="dev"></table></div>
+  </details>
+
+  <details class="card">
+    <summary>Checklist antes de usar o qui-quadrado</summary>
+    <div class="chk">
+      <label><input type="checkbox"><span>Os dados são <b>contagens</b> de casos em categorias, nunca porcentagens nem médias.</span></label>
+      <label><input type="checkbox"><span>A hipótese nula (H₀) foi escrita <b>antes</b> de olhar o resultado.</span></label>
+      <label><input type="checkbox"><span>Cada indivíduo (semente, aluno) aparece em uma única célula.</span></label>
+      <label><input type="checkbox"><span>As observações são independentes: sementes da mesma placa não são réplicas verdadeiras.</span></label>
+      <label><input type="checkbox"><span>Todos os valores esperados são <b>5 ou mais</b>. Se não, use Fisher (2×2) ou junte categorias.</span></label>
+      <label><input type="checkbox"><span>O relato traz χ², graus de liberdade, n, valor-p e o tamanho do efeito (V de Cramér).</span></label>
+      <label><input type="checkbox"><span>Você disse "há evidência de associação", não "provou". Sem diferença não é o mesmo que "são iguais".</span></label>
+      <label><input type="checkbox"><span>Você lembrou que associação não é causa: só o experimento controlado sustenta causa.</span></label>
+    </div>
+  </details>
+</div>
+<div class="toast" id="toast" hidden></div>
+<footer class="site-footer">Portal de Iniciação Científica Junior · Colégio Interativa · Londrina-PR · Uso interno</footer>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- casos prontos ---------- */
+var PRESETS = {
+  A: { type: "ind", rl: "Tratamento", cl: "Resultado", rows: ["Luz (12 h)", "Escuro"], cols: ["Germinou", "Não germinou"], obs: [[14, 6], [3, 17]],
+       q: "A luz influencia a germinação da Embaúba?", h: "H₀: germinar não depende da luz.",
+       note: "χ² bem acima do crítico e p minúsculo: no claro germinou muito mais do que o esperado se a luz não importasse. A Embaúba é fotoblástica positiva. Mude as contagens para ver o veredito virar." },
+  B: { type: "ind", rl: "Tratamento", cl: "Resultado", rows: ["Luz (12 h)", "Escuro"], cols: ["Germinou", "Não germinou"], obs: [[12, 8], [11, 9]],
+       q: "A luz influencia a germinação da Aroeira-salsa?", h: "H₀: germinar não depende da luz.",
+       note: "O observado quase coincide com o esperado: χ² perto de zero. Sem associação detectada é um resultado válido, e aqui combina com uma espécie neutra à luz. Não prova que sejam exatamente iguais." },
+  C: { type: "ind", rl: "Placa", cl: "Resultado", rows: ["Placa com luz", "Placa no escuro"], cols: ["Germinou", "Não germinou"], obs: [[4, 1], [1, 4]],
+       q: "E se houver só uma placa de 5 sementes por tratamento?", h: "H₀: germinar não depende da luz.",
+       note: "O menor esperado é 2,5, abaixo de 5. O χ² dá p perto de 0,06, mas o teste não é confiável aqui. O teste exato de Fisher dá p ≈ 0,21. Com 5 sementes por placa, repita as placas. E lembre: sementes da mesma placa não são réplicas independentes." },
+  D: { type: "fit", rl: "Face do dado", cats: ["Face 1", "Face 2", "Face 3", "Face 4", "Face 5", "Face 6"], obs: [6, 8, 9, 7, 10, 20], w: ["1", "1", "1", "1", "1", "1"],
+       q: "O dado é honesto?", h: "H₀: cada face tem probabilidade 1/6.",
+       note: "Em 60 lançamentos esperamos 10 de cada face. A face 6 saiu 20 vezes e responde por quase todo o χ². Ative \"Contribuições\" para ver onde está a surpresa." },
+  E: { type: "fit", rl: "Forma da semente (ervilha, geração F2)", cats: ["Lisa", "Rugosa"], obs: [5474, 1850], w: ["3", "1"],
+       q: "Os dados de Mendel seguem a razão 3 : 1?", h: "H₀: 3 lisas para 1 rugosa (pesos 3 e 1).",
+       note: "Com 7 324 sementes, o observado ficou muito perto do esperado: p alto. Os dados concordam com 3:1. Mexa nos pesos da tabela (por exemplo 1 e 1) e veja o veredito virar." },
+  F: { type: "ind", rl: "Ano escolar", cl: "Sono", rows: ["6º ano", "7º ano", "9º ano"], cols: ["Dorme 8 h ou mais", "Dorme menos de 8 h"], obs: [[20, 10], [15, 15], [8, 22]],
+       q: "O sono depende do ano escolar? (dados fictícios)", h: "H₀: a proporção que dorme 8 h ou mais é igual nos três anos.",
+       note: "Tabela 3×2: gl = (3 − 1) × (2 − 1) = 2. O teste diz que há associação, mas não diz entre quais anos. Veja os resíduos: o 9º ano dorme menos do que o esperado. Observar não é o mesmo que manipular: causa exige experimento." }
+};
+var BLANK_IND = { type: "ind", rl: "Grupo", cl: "Resposta", rows: ["Grupo 1", "Grupo 2"], cols: ["Sim", "Não"], obs: [[18, 12], [9, 21]] };
+var BLANK_FIT = { type: "fit", rl: "Categoria", cats: ["A", "B", "C"], obs: [30, 22, 18], w: ["1", "1", "1"] };
+var SCEN = [
+  { rl: "Tratamento", rows: ["Luz", "Escuro"], cl: "Resultado", cols: ["Germinou", "Não germinou"], t: "Sementes de uma espécie testadas na luz e no escuro." },
+  { rl: "Adubo", rows: ["Sem adubo", "Com adubo"], cl: "Resultado", cols: ["Floresceu", "Não floresceu"], t: "Vasos com e sem adubo e se a planta floresceu." },
+  { rl: "Turma", rows: ["Turma A", "Turma B"], cl: "Resultado", cols: ["Aprovou", "Não aprovou"], t: "Duas turmas e se os alunos foram aprovados na prova." },
+  { rl: "Ano escolar", rows: ["6º ano", "7º ano", "9º ano"], cl: "Resposta", cols: ["Usa fone", "Não usa"], t: "Três anos escolares e o uso de fone no intervalo." }
+];
+
+/* ---------- matemática ---------- */
+function lgamma(z) {
+  var c = [0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+  z -= 1; var x = c[0]; for (var i = 1; i < 9; i++) x += c[i] / (z + i);
+  var t = z + 7.5; return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+function gser(a, x) { var ap = a, sum = 1 / a, del = sum; for (var n = 0; n < 1000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; } return sum * Math.exp(-x + a * Math.log(x) - lgamma(a)); }
+function gcf(a, x) {
+  var FP = 1e-300, b = x + 1 - a, c = 1 / FP, d = 1 / b, h = d;
+  for (var i = 1; i <= 1000; i++) { var an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < FP) d = FP; c = b + an / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; var del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break; }
+  return Math.exp(-x + a * Math.log(x) - lgamma(a)) * h;
+}
+function chiSf(x, k) { if (x <= 0) return 1; var a = k / 2, y = x / 2; return y < a + 1 ? 1 - gser(a, y) : gcf(a, y); }
+function chiPdf(x, k) { if (x <= 0) return 0; return Math.exp((k / 2 - 1) * Math.log(x) - x / 2 - (k / 2) * Math.log(2) - lgamma(k / 2)); }
+function chiCrit(k) { var lo = 0, hi = 400; for (var i = 0; i < 200; i++) { var m = (lo + hi) / 2; if (chiSf(m, k) > 0.05) lo = m; else hi = m; } return (lo + hi) / 2; }
+function lf(n) { return lgamma(n + 1); }
+function fisher(a, b, c, d) {
+  var r1 = a + b, r2 = c + d, c1 = a + c, n = r1 + r2;
+  function lp(x) { return lf(r1) + lf(r2) + lf(c1) + lf(n - c1) - lf(n) - lf(x) - lf(r1 - x) - lf(c1 - x) - lf(r2 - c1 + x); }
+  var lo = Math.max(0, c1 - r2), hi = Math.min(r1, c1), p0 = lp(a), s = 0;
+  for (var x = lo; x <= hi; x++) { var l = lp(x); if (l <= p0 + 1e-9) s += Math.exp(l); }
+  return Math.min(1, s);
+}
+
+function parseW(s) { var v = Number(String(s).replace(",", ".")); return (isFinite(v) && v > 0) ? v : NaN; }
+
+function calc(d) {
+  var i, j, s = { ok: true, type: d.type };
+  if (d.type === "ind") {
+    var R = d.rows.length, C = d.cols.length, rt = [], ct = [], n = 0;
+    for (j = 0; j < C; j++) ct[j] = 0;
+    for (i = 0; i < R; i++) { rt[i] = 0; for (j = 0; j < C; j++) { rt[i] += d.obs[i][j]; ct[j] += d.obs[i][j]; } n += rt[i]; }
+    s.R = R; s.C = C; s.rt = rt; s.ct = ct; s.n = n;
+    if (n === 0) return { ok: false, msg: "Digite as contagens para calcular." };
+    for (i = 0; i < R; i++) if (rt[i] === 0) return { ok: false, msg: "A linha \"" + d.rows[i] + "\" está vazia. Cada linha precisa de pelo menos uma contagem." };
+    for (j = 0; j < C; j++) if (ct[j] === 0) return { ok: false, msg: "A coluna \"" + d.cols[j] + "\" está vazia. Cada coluna precisa de pelo menos uma contagem." };
+    s.E = []; s.K = []; s.res = []; var chi = 0, minE = Infinity;
+    for (i = 0; i < R; i++) { s.E[i] = []; s.K[i] = []; s.res[i] = [];
+      for (j = 0; j < C; j++) { var e = rt[i] * ct[j] / n, o = d.obs[i][j]; s.E[i][j] = e; s.K[i][j] = (o - e) * (o - e) / e; s.res[i][j] = (o - e) / Math.sqrt(e); chi += s.K[i][j]; if (e < minE) minE = e; } }
+    s.chi = chi; s.gl = (R - 1) * (C - 1); s.minE = minE;
+    s.V = Math.sqrt(chi / (n * Math.min(R - 1, C - 1)));
+    if (R === 2 && C === 2) {
+      var yc = 0; for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) { var dd = Math.max(Math.abs(d.obs[i][j] - s.E[i][j]) - 0.5, 0); yc += dd * dd / s.E[i][j]; }
+      s.yChi = yc; s.yP = chiSf(yc, 1); s.fP = fisher(d.obs[0][0], d.obs[0][1], d.obs[1][0], d.obs[1][1]);
+    }
+  } else {
+    var k = d.cats.length, nn = 0, sw = 0, ws = [];
+    for (i = 0; i < k; i++) { nn += d.obs[i]; var w = parseW(d.w[i]); if (isNaN(w)) return { ok: false, msg: "O peso esperado de \"" + d.cats[i] + "\" precisa ser um número maior que zero." }; ws[i] = w; sw += w; }
+    if (nn === 0) return { ok: false, msg: "Digite as contagens para calcular." };
+    s.k = k; s.n = nn; s.E = []; s.K = []; s.res = []; s.pr = []; var c2 = 0, mE = Infinity;
+    for (i = 0; i < k; i++) { s.pr[i] = ws[i] / sw; var ee = nn * s.pr[i], oo = d.obs[i]; s.E[i] = ee; s.K[i] = (oo - ee) * (oo - ee) / ee; s.res[i] = (oo - ee) / Math.sqrt(ee); c2 += s.K[i]; if (ee < mE) mE = ee; }
+    s.sw = sw; s.ws = ws; s.chi = c2; s.gl = k - 1; s.minE = mE; s.V = Math.sqrt(c2 / nn);
+  }
+  s.p = chiSf(s.chi, s.gl); s.crit = chiCrit(s.gl); s.sig = s.p < 0.05; s.small = s.minE < 5;
+  return s;
+}
+
+/* ---------- formatação pt-BR ---------- */
+var SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+function f(v, d) {
+  if (v === undefined || v === null || isNaN(v)) return "–";
+  if (!isFinite(v)) return v > 0 ? "∞" : "−∞";
+  d = d === undefined ? 2 : d;
+  var s = v.toFixed(d).replace(".", ",");
+  if (s.charAt(0) === "-") s = Number(v.toFixed(d)) !== 0 ? "−" + s.slice(1) : s.slice(1);
+  return s;
+}
+function fi(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+function fp(p) {
+  if (p >= 0.0001) return f(p, 4);
+  if (p === 0) return "≈ 0";
+  var e = p.toExponential(1).split("e"); var ex = String(parseInt(e[1], 10)).split("").map(function (c) { return SUP[c]; }).join("");
+  return e[0].replace(".", ",") + " × 10" + ex;
+}
+function fpShort(p) { return p < 0.001 ? "p < 0,001" : "p = " + f(p, 3); }
+function sg(v, d) { return (v > 0 ? "+" : "") + f(v, d); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function ccol(i) { return "var(--c" + ((i % 6) + 1) + ")"; }
+function trunc(s, n) { s = String(s); return s.length > n ? s.slice(0, Math.max(1, n - 1)) + "…" : s; }
+function $(id) { return document.getElementById(id); }
+
+/* ---------- estado ---------- */
+var state = { mode: "A", view: "cnt", work: {}, cu: { type: "ind", ind: clone(BLANK_IND), fit: clone(BLANK_FIT) },
+  sim: { data: null }, ch: { data: null, truth: null, scen: null, revealed: false, hits: 0, tries: 0 },
+  tg: { exp: true, contr: false, res: false, grid: true, edit: false } };
+var drag = null, plotInfo = null;
+
+function getData() {
+  var m = state.mode;
+  if (PRESETS[m]) { if (!state.work[m]) state.work[m] = clone(PRESETS[m]); return state.work[m]; }
+  if (m === "custom") return state.cu[state.cu.type];
+  if (m === "sim") { if (!state.sim.data) newSample(); return state.sim.data; }
+  if (!state.ch.data) newChallenge();
+  return state.ch.data;
+}
+function isHidden() { return state.mode === "challenge" && !state.ch.revealed; }
+
+/* ---------- simulador e desafio ---------- */
+function binom(n, p) { var k = 0; for (var i = 0; i < n; i++) if (Math.random() < p) k++; return k; }
+function sampleTable(n, p1, p2) { var a = binom(n, p1), b = binom(n, p2); return [[a, n - a], [b, n - b]]; }
+function newSample() {
+  var p1 = +$("sP1").value / 100, p2 = +$("sP2").value / 100, n = +$("sN").value;
+  state.sim.data = { type: "ind", rl: "Tratamento", cl: "Resultado", rows: ["Grupo 1", "Grupo 2"], cols: ["Germinou", "Não germinou"], obs: sampleTable(n, p1, p2) };
+}
+function newChallenge() {
+  var tries = 0, d, s, kind;
+  do {
+    tries++;
+    var sc = SCEN[Math.floor(Math.random() * SCEN.length)];
+    kind = ["assoc", "none", "assoc", "none", "small"][Math.floor(Math.random() * 5)];
+    var R = sc.rows.length, rates = [], base = 0.3 + Math.random() * 0.4, delta = 0.25 + Math.random() * 0.2;
+    for (var i = 0; i < R; i++) rates.push(kind === "assoc" ? Math.min(0.95, Math.max(0.05, base - delta / 2 + delta * i / (R - 1))) : base);
+    if (kind === "small" && R === 2) { rates = [0.7, 0.3]; }
+    var obs = [], n = kind === "small" ? 5 + Math.floor(Math.random() * 4) : 22 + Math.floor(Math.random() * 28);
+    for (i = 0; i < R; i++) { var a = binom(n, rates[i]); obs.push([a, n - a]); }
+    d = { type: "ind", rl: sc.rl, cl: sc.cl, rows: sc.rows, cols: sc.cols, obs: obs, desc: sc.t };
+    s = calc(d);
+  } while ((!s.ok || (kind !== "small" && s.small) || (kind === "small" && !s.small)) && tries < 60);
+  state.ch.data = d; state.ch.truth = !s.ok ? "ns" : s.small ? "small" : s.sig ? "sig" : "ns"; state.ch.revealed = false;
+  $("chFeed").textContent = ""; setChBtns(false); renderScore();
+}
+function setChBtns(dis) { var b = $("chBtns").querySelectorAll("button"); for (var i = 0; i < b.length; i++) b[i].disabled = dis; }
+function renderScore() { $("chScore").textContent = state.ch.tries ? "Acertos: " + state.ch.hits + " de " + state.ch.tries : ""; }
+
+/* ---------- veredito, estatísticas, passo a passo ---------- */
+function renderSide(d, s) {
+  var v = $("verdict"), hid = isHidden(), pre = PRESETS[state.mode];
+  var ind = d.type === "ind";
+  $("question").textContent = pre ? pre.q : state.mode === "sim" ? "Quantas amostras mostram a diferença real que existe?" :
+    state.mode === "challenge" ? (d.desc || "") + " Decida antes de ver as contas." : "Seus dados: o observado difere do esperado por acaso?";
+  $("hyp").textContent = pre ? pre.h : state.mode === "challenge" ? "H₀: o resultado não depende do grupo." :
+    ind ? "H₀: as duas variáveis são independentes (o resultado não depende do grupo)." : "H₀: os dados seguem as proporções esperadas (pesos da tabela).";
+  var note = pre ? pre.note : state.mode === "sim" ? "A amostra mostrada é uma só. Repita 20 vezes para ver que o acaso muda o veredito de uma amostra para outra." : "";
+  $("caseNote").textContent = hid ? "" : note;
+  $("stats").hidden = hid;
+  if (hid) { v.className = "verdict neu"; v.innerHTML = '<div class="t">Observe a tabela e o gráfico</div><div class="d">Há associação? Responda abaixo. As contas aparecem depois.</div>'; return; }
+  if (!s.ok) { v.className = "verdict neu"; v.innerHTML = '<div class="t">Faltam dados</div><div class="d">' + esc(s.msg) + "</div>"; $("stats").hidden = true; return; }
+  var res = "χ²(" + s.gl + ") = " + f(s.chi) + ", " + fpShort(s.p) + ", n = " + fi(s.n);
+  if (s.small) {
+    v.className = "verdict warn";
+    v.innerHTML = '<div class="t">χ² pouco confiável</div><div class="d">Há valor esperado abaixo de 5 (menor: ' + f(s.minE) + "). " + res + ". " +
+      (s.fP !== undefined ? "O teste exato de Fisher dá p = " + f(s.fP, 3) + ". Prefira Fisher ou colete mais dados." : "Junte categorias parecidas ou colete mais dados.") + "</div>";
+  } else if (s.sig) {
+    v.className = "verdict ok";
+    v.innerHTML = '<div class="t">' + (ind ? "Associação significativa" : "Os dados diferem do esperado") + '</div><div class="d">' + res + ". Rejeita-se H₀ a 5%. " + (ind ? "Efeito " + effWord(s.V) + " (V = " + f(s.V) + ")." : "") + "</div>";
+  } else {
+    v.className = "verdict neu";
+    v.innerHTML = '<div class="t">' + (ind ? "Sem evidência de associação" : "Os dados concordam com o esperado") + '</div><div class="d">' + res + ". Não rejeita H₀. Isso não prova que sejam iguais: amostras pequenas escondem diferenças.</div>";
+  }
+  var st = [["χ²", f(s.chi)], ["Graus de liberdade", s.gl], ["valor-p", fp(s.p)], ["χ² crítico (5%)", f(s.crit)],
+    [ind ? "V de Cramér" : "w de Cohen", f(s.V)], ["Menor esperado", f(s.minE)], ["n", fi(s.n)],
+    [s.fP !== undefined ? "Fisher (2×2): p" : "Células", s.fP !== undefined ? f(s.fP, 4) : (ind ? s.R * s.C : s.k)]];
+  var h = ""; for (var i = 0; i < st.length; i++) h += '<div class="stat"><div class="k">' + st[i][0] + '</div><div class="v">' + st[i][1] + "</div></div>";
+  $("grid").innerHTML = h;
+  var top = Math.max(s.chi * 1.15, s.crit * 1.6), cp = Math.min(96, s.crit / top * 100), fw = Math.min(100, s.chi / top * 100);
+  var l2 = Math.min(90, Math.max(10, fw));
+  $("meter").innerHTML = '<div class="track"><div class="fill" style="width:' + fw + '%"></div><div class="crit" style="left:' + cp + '%"></div>' +
+    '<span class="lab1" style="left:' + Math.min(88, Math.max(12, cp)) + '%">crítico ' + f(s.crit) + '</span><span class="lab2" style="left:' + l2 + '%">χ² ' + f(s.chi) + "</span></div>";
+}
+function effWord(v) { return v < 0.1 ? "desprezível" : v < 0.3 ? "pequeno" : v < 0.5 ? "moderado" : "forte"; }
+
+function renderSteps(d, s) {
+  var t = $("steps"), dv = $("dev");
+  if (isHidden()) { t.innerHTML = '<tr><td>Responda ao desafio para ver as contas.</td></tr>'; dv.innerHTML = t.innerHTML; return; }
+  if (!s.ok) { t.innerHTML = '<tr><td>' + esc(s.msg) + "</td></tr>"; dv.innerHTML = ""; return; }
+  var rows = [], ind = d.type === "ind";
+  rows.push(["1. Total", "n = soma de todas as contagens", fi(s.n)]);
+  if (ind) {
+    rows.push(["2. Esperado", "E = (total da linha × total da coluna) ÷ n. Ex.: (" + s.rt[0] + " × " + s.ct[0] + ") ÷ " + s.n, f(s.E[0][0])]);
+    rows.push(["3. Contribuição", "(O − E)² ÷ E. Ex.: (" + d.obs[0][0] + " − " + f(s.E[0][0]) + ")² ÷ " + f(s.E[0][0]), f(s.K[0][0])]);
+  } else {
+    rows.push(["2. Esperado", "E = n × peso ÷ soma dos pesos. Ex.: " + s.n + " × " + f(s.ws[0], 2).replace(",00", "") + " ÷ " + f(s.sw, 2).replace(",00", ""), f(s.E[0])]);
+    rows.push(["3. Contribuição", "(O − E)² ÷ E. Ex.: (" + d.obs[0] + " − " + f(s.E[0]) + ")² ÷ " + f(s.E[0]), f(s.K[0])]);
+  }
+  rows.push(["4. χ²", "soma das contribuições de todas as " + (ind ? "células" : "categorias"), f(s.chi)]);
+  rows.push(["5. Graus de liberdade", ind ? "(linhas − 1) × (colunas − 1) = (" + s.R + " − 1) × (" + s.C + " − 1)" : "categorias − 1 = " + s.k + " − 1", s.gl]);
+  rows.push(["6. χ² crítico a 5%", "da tabela, ou CHIINV(0,05; " + s.gl + ") no Numbers", f(s.crit)]);
+  rows.push(["7. valor-p", "CHIDIST(" + f(s.chi) + "; " + s.gl + ")", fp(s.p)]);
+  rows.push(["8. Decisão", f(s.chi) + (s.chi > s.crit ? " > " : " ≤ ") + f(s.crit), s.sig ? "Rejeita H₀" : "Não rejeita H₀"]);
+  rows.push(["9. Efeito", ind ? "V = √(χ² ÷ (n × " + Math.min(s.R - 1, s.C - 1) + "))" : "w = √(χ² ÷ n)", f(s.V)]);
+  if (s.yP !== undefined) rows.push(["Yates (2×2)", "subtrai 0,5 de cada |O − E| antes de elevar ao quadrado", "χ² " + f(s.yChi) + " · " + fpShort(s.yP)]);
+  if (s.fP !== undefined) rows.push(["Fisher (2×2)", "probabilidade exata, sem aproximação", "p = " + f(s.fP, 4)]);
+  var h = "<tr><th>Passo</th><th>Conta</th><th class='num'>Valor</th></tr>";
+  for (var i = 0; i < rows.length; i++) h += "<tr" + (i === 3 || i === 6 ? ' class="key"' : "") + "><td>" + rows[i][0] + '</td><td class="fm">' + esc(rows[i][1]) + '</td><td class="num">' + rows[i][2] + "</td></tr>";
+  t.innerHTML = h;
+  var hh = "<tr><th>Célula</th><th class='num'>O</th><th class='num'>E</th><th class='num'>O − E</th><th class='num'>(O − E)² ÷ E</th><th class='num'>Resíduo</th></tr>";
+  function line(name, o, e, k, r) { return "<tr><td>" + esc(name) + '</td><td class="num">' + fi(o) + '</td><td class="num">' + f(e) + '</td><td class="num">' + sg(o - e) + '</td><td class="num">' + f(k) + '</td><td class="num">' + sg(r) + "</td></tr>"; }
+  if (ind) { for (var a = 0; a < s.R; a++) for (var b = 0; b < s.C; b++) hh += line(d.rows[a] + " × " + d.cols[b], d.obs[a][b], s.E[a][b], s.K[a][b], s.res[a][b]); }
+  else { for (a = 0; a < s.k; a++) hh += line(d.cats[a], d.obs[a], s.E[a], s.K[a], s.res[a]); }
+  hh += '<tr class="key"><td>Soma</td><td class="num">' + fi(s.n) + '</td><td class="num">' + f(s.n) + '</td><td class="num">0,00</td><td class="num">' + f(s.chi) + '</td><td class="num"></td></tr>';
+  dv.innerHTML = hh;
+}
+
+/* ---------- gráfico ---------- */
+function niceTop(max) {
+  if (max <= 0) return { top: 1, ticks: [0, 1] };
+  var raw = max / 5, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), nrm = raw / mag, st = nrm <= 1 ? 1 : nrm <= 2 ? 2 : nrm <= 5 ? 5 : 10; st *= mag;
+  var ticks = [], v = 0; while (v < max - 1e-9) { ticks.push(v); v += st; } ticks.push(v); return { top: v, ticks: ticks };
+}
+function svgEl(inner, W, H) { var c = $("chart"); c.setAttribute("viewBox", "0 0 " + W + " " + H); c.setAttribute("height", H); c.innerHTML = inner; c.classList.toggle("editing", state.tg.edit && state.view === "cnt"); }
+
+function drawChart(d, s) {
+  var box = $("chartbox"), W = Math.max(300, box.clientWidth), H = Math.round(Math.min(440, Math.max(300, W * 0.62)));
+  var hid = isHidden(), ind = d.type === "ind", view = state.view, o = "", i, j;
+  if (hid && view === "dist") view = "cnt";
+  var ann = "";
+  if (s.ok && !hid) ann = "χ²(" + s.gl + ") = " + f(s.chi) + "  ·  " + fpShort(s.p) + "  ·  n = " + fi(s.n);
+  var obsM = ind ? d.obs : d.obs.map(function (v) { return [v]; });
+  var R = obsM.length, C = obsM[0].length;
+  var labels = ind ? d.rows : d.cats;
+  plotInfo = null;
+  if (view === "dist") return drawDist(d, s, W, H, ann);
+  if (view === "prop") return drawProp(d, s, W, H, ann, hid);
+
+  var narrow = W < 520, m = { l: 50, r: 14, t: narrow ? 74 : 56, b: 38 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  var maxV = 1; for (i = 0; i < R; i++) for (j = 0; j < C; j++) { maxV = Math.max(maxV, obsM[i][j]); if (s.ok && state.tg.exp) maxV = Math.max(maxV, ind ? s.E[i][j] : s.E[i]); }
+  var lines = 1 + (state.tg.contr && s.ok && !hid ? 1 : 0) + (state.tg.res && s.ok && !hid ? 1 : 0), pad = 16 * lines + (state.tg.edit ? 12 : 4);
+  var nt = niceTop(maxV * ph / Math.max(40, ph - pad)); if (drag && drag.top) nt = niceTop(drag.top);
+  var top = nt.top; function Y(v) { return m.t + ph - v / top * ph; }
+  plotInfo = { top: top, ph: ph, base: m.t + ph };
+  // grade e eixo y
+  for (i = 0; i < nt.ticks.length; i++) { var yy = Y(nt.ticks[i]);
+    if (state.tg.grid) o += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--grid)"/>';
+    o += '<text x="' + (m.l - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + fi(nt.ticks[i]) + "</text>"; }
+  o += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="var(--ink-3)"/>';
+  o += '<text x="' + m.l + '" y="14" class="ann">' + esc(ann) + "</text>";
+  if (s.ok && s.small && !hid) o += '<text x="' + m.l + '" y="31" class="sm hot">⚠ esperado menor que 5 em alguma célula</text>';
+  // legenda
+  var lx = W - m.r;
+  if (ind) { var items = d.cols.map(function (c, k) { return [c, ccol(k)]; });
+    var lgx = m.l; for (j = 0; j < items.length; j++) { var lab = trunc(items[j][0], 18), wlab = lab.length * 7 + 26; if (lgx + wlab > W - m.r) break;
+      o += '<rect x="' + lgx + '" y="' + 40 + '" width="11" height="11" rx="2" style="fill:' + items[j][1] + '"/><text x="' + (lgx + 16) + '" y="50">' + esc(lab) + "</text>"; lgx += wlab; } }
+  if (state.tg.exp && s.ok) { var ex0 = narrow ? m.l : W - m.r - 120, ey = narrow ? 64 : 46; o += '<line x1="' + ex0 + '" x2="' + (ex0 + 22) + '" y1="' + ey + '" y2="' + ey + '" stroke="var(--fit)" stroke-width="2.5" stroke-dasharray="5 3"/><text x="' + (ex0 + 28) + '" y="' + (ey + 4) + '">esperado</text>'; }
+  // barras
+  var gw = pw / R, inner = gw * (ind ? 0.7 : 0.62), bw = Math.min(64, inner / C - 4);
+  for (i = 0; i < R; i++) {
+    var gx = m.l + i * gw + gw / 2, start = gx - (bw * C + 4 * (C - 1)) / 2;
+    for (j = 0; j < C; j++) {
+      var ov = obsM[i][j], bx = start + j * (bw + 4), y0 = Y(ov), ci = ind ? j : i;
+      var ev = s.ok ? (ind ? s.E[i][j] : s.E[i]) : null, kv = s.ok ? (ind ? s.K[i][j] : s.K[i]) : null, rv = s.ok ? (ind ? s.res[i][j] : s.res[i]) : null;
+      var tip = (ind ? esc(d.rows[i]) + " × " + esc(d.cols[j]) : esc(d.cats[i])) + "<br>O = " + fi(ov) + (s.ok && !hid ? "<br>E = " + f(ev) + "<br>(O−E)²/E = " + f(kv) + "<br>resíduo = " + sg(rv) : "");
+      var big = s.ok && !hid && Math.abs(rv) >= 2;
+      o += '<rect data-cell="1" data-i="' + i + '" data-j="' + j + '" data-tip="' + tip.replace(/"/g, "&quot;") + '" x="' + bx + '" y="' + y0 + '" width="' + bw + '" height="' + Math.max(0, Y(0) - y0) + '" rx="2" style="fill:' + ccol(ci) + '"' + (big && state.tg.res ? ' stroke="var(--fit)" stroke-width="2.5"' : "") + (state.tg.edit ? ' cursor="ns-resize"' : "") + "/>";
+      var ty = y0;
+      if (s.ok && state.tg.exp) { var ye = Y(ev); o += '<line x1="' + (bx - 4) + '" x2="' + (bx + bw + 4) + '" y1="' + ye + '" y2="' + ye + '" stroke="var(--fit)" stroke-width="2.5" stroke-dasharray="5 3" style="pointer-events:none"/>'; ty = Math.min(y0, ye); }
+      if (state.tg.edit) { o += '<circle cx="' + (bx + bw / 2) + '" cy="' + y0 + '" r="6" style="fill:var(--surface);stroke:' + ccol(ci) + ';stroke-width:2.5" cursor="ns-resize" data-cell="1" data-i="' + i + '" data-j="' + j + '"/>'; ty -= 10; }
+      var cx = bx + bw / 2, ly = ty - 6;
+      o += '<text class="val" x="' + cx + '" y="' + ly + '" text-anchor="middle">' + fi(ov) + "</text>";
+      if (state.tg.res && s.ok && !hid) { ly -= 15; o += '<text class="sm' + (big ? " hot" : "") + '" x="' + cx + '" y="' + ly + '" text-anchor="middle">res ' + sg(rv, 1) + "</text>"; }
+      if (state.tg.contr && s.ok && !hid) { ly -= 15; o += '<text class="sm" x="' + cx + '" y="' + ly + '" text-anchor="middle">c ' + f(kv, 2) + "</text>"; }
+    }
+    o += '<text x="' + gx + '" y="' + (H - 14) + '" text-anchor="middle" class="ttl">' + esc(trunc(labels[i], Math.max(6, Math.floor(gw / 7.5)))) + "</text>";
+  }
+  svgEl(o, W, H);
+}
+
+function drawProp(d, s, W, H, ann, hid) {
+  var ind = d.type === "ind", o = "", i, j, rowsP = [];
+  if (!s.ok) { svgEl('<text x="16" y="30" class="ttl">Digite as contagens para ver as proporções.</text>', W, H); return; }
+  var C = ind ? d.cols.length : d.cats.length, names = ind ? d.cols : d.cats;
+  if (ind) { for (i = 0; i < s.R; i++) rowsP.push({ name: d.rows[i], v: d.obs[i].map(function (x) { return x / s.rt[i]; }), n: s.rt[i], cnt: d.obs[i], ref: false }); rowsP.push({ name: "Esperado (sem associação)", v: s.ct.map(function (x) { return x / s.n; }), ref: true }); }
+  else { rowsP.push({ name: "Observado", v: d.obs.map(function (x) { return x / s.n; }), n: s.n, cnt: d.obs, ref: false }); rowsP.push({ name: "Esperado", v: s.pr.slice(), ref: true }); }
+  var m = { l: 138, r: 16, t: 56, b: 34 }, pw = W - m.l - m.r, ph = H - m.t - m.b, rh = Math.min(54, ph / rowsP.length), gap = Math.min(14, rh * 0.28), bh = rh - gap;
+  o += '<text x="16" y="14" class="ann">' + esc(hid ? "" : ann) + "</text>";
+  var lgx = 16; for (j = 0; j < C; j++) { var lab = trunc(names[j], 18), wl = lab.length * 7 + 26; if (lgx + wl > W - 16) break; o += '<rect x="' + lgx + '" y="36" width="11" height="11" rx="2" style="fill:' + ccol(j) + '"/><text x="' + (lgx + 16) + '" y="46">' + esc(lab) + "</text>"; lgx += wl; }
+  for (i = 0; i <= 4; i++) { var xx = m.l + pw * i / 4; if (state.tg.grid) o += '<line x1="' + xx + '" x2="' + xx + '" y1="' + m.t + '" y2="' + (m.t + rowsP.length * rh) + '" stroke="var(--grid)"/>'; o += '<text x="' + xx + '" y="' + (m.t + rowsP.length * rh + 18) + '" text-anchor="middle">' + (i * 25) + "%</text>"; }
+  for (i = 0; i < rowsP.length; i++) {
+    var rw = rowsP[i], y0 = m.t + i * rh + gap / 2, acc = 0;
+    o += '<text x="' + (m.l - 8) + '" y="' + (y0 + bh / 2 + 4) + '" text-anchor="end" class="ttl">' + esc(trunc(rw.name, 17)) + "</text>";
+    for (j = 0; j < C; j++) { var w = rw.v[j] * pw, tip = rw.ref ? esc(names[j]) + ": " + f(rw.v[j] * 100, 1) + "% (esperado)" : esc(rw.name) + " × " + esc(names[j]) + "<br>" + f(rw.v[j] * 100, 1) + "% (" + fi(rw.cnt[j]) + " de " + fi(rw.n) + ")";
+      o += '<rect data-tip="' + tip.replace(/"/g, "&quot;") + '" x="' + (m.l + acc) + '" y="' + y0 + '" width="' + Math.max(0, w - 1) + '" height="' + bh + '" style="fill:' + ccol(j) + ';opacity:' + (rw.ref ? 0.5 : 1) + '"/>';
+      if (w > 40) o += '<text x="' + (m.l + acc + w / 2) + '" y="' + (y0 + bh / 2 + 4) + '" text-anchor="middle" style="fill:#fff;font-weight:600">' + f(rw.v[j] * 100, 0) + "%</text>";
+      acc += w; }
+  }
+  if (state.tg.exp) { var cum = 0; for (j = 0; j < C - 1; j++) { cum += rowsP[rowsP.length - 1].v[j]; var xl = m.l + cum * pw; o += '<line x1="' + xl + '" x2="' + xl + '" y1="' + (m.t - 4) + '" y2="' + (m.t + rowsP.length * rh) + '" stroke="var(--fit)" stroke-width="2" stroke-dasharray="5 3" style="pointer-events:none"/>'; } }
+  svgEl(o, W, H);
+}
+
+function drawDist(d, s, W, H, ann) {
+  var o = "", m = { l: 50, r: 16, t: 56, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  if (!s.ok) { svgEl('<text x="16" y="30" class="ttl">Digite as contagens para ver a distribuição.</text>', W, H); return; }
+  var k = s.gl, xmax = Math.max(s.crit * 2.4, s.chi * 1.2, 6), x0 = k === 1 ? 0.2 : (k === 2 ? 0 : 0.001);
+  var N = 260, pts = [], ymax = 0, i;
+  for (i = 0; i <= N; i++) { var x = x0 + (xmax - x0) * i / N, y = chiPdf(x, k); pts.push([x, y]); if (y > ymax) ymax = y; }
+  ymax *= 1.1;
+  function X(v) { return m.l + v / xmax * pw; } function Y(v) { return m.t + ph - v / ymax * ph; }
+  var nt = niceTop(xmax * 0.999), tk = nt.ticks.filter(function (t) { return t <= xmax; });
+  for (i = 0; i < tk.length; i++) { if (state.tg.grid) o += '<line x1="' + X(tk[i]) + '" x2="' + X(tk[i]) + '" y1="' + m.t + '" y2="' + (m.t + ph) + '" stroke="var(--grid)"/>'; o += '<text x="' + X(tk[i]) + '" y="' + (m.t + ph + 18) + '" text-anchor="middle">' + fi(tk[i]) + "</text>"; }
+  o += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + (m.t + ph) + '" y2="' + (m.t + ph) + '" stroke="var(--ink-3)"/>';
+  var area = "", line = ""; for (i = 0; i < pts.length; i++) line += (i ? "L" : "M") + X(pts[i][0]).toFixed(1) + " " + Y(pts[i][1]).toFixed(1);
+  var ca = pts.filter(function (p) { return p[0] >= s.crit; });
+  if (ca.length) { area = "M" + X(s.crit).toFixed(1) + " " + Y(0); area += "L" + X(s.crit).toFixed(1) + " " + Y(chiPdf(s.crit, k)).toFixed(1); ca.forEach(function (p) { area += "L" + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); }); area += "L" + X(ca[ca.length - 1][0]).toFixed(1) + " " + Y(0) + "Z"; }
+  o += '<path d="' + area + '" style="fill:var(--fit-soft)"/><path d="' + line + '" fill="none" stroke="var(--ink)" stroke-width="2"/>';
+  o += '<text x="' + m.l + '" y="14" class="ann">' + esc(ann) + "</text>";
+  o += '<line x1="' + X(s.crit) + '" x2="' + X(s.crit) + '" y1="' + m.t + '" y2="' + (m.t + ph) + '" stroke="var(--fit)" stroke-width="2" stroke-dasharray="5 3"/>';
+  var obsX = Math.min(xmax, s.chi), right = X(obsX) > W * 0.7, rightC = X(s.crit) > W * 0.7;
+  o += '<text x="' + (X(s.crit) + (rightC ? -6 : 6)) + '" y="' + (m.t + 12) + '" text-anchor="' + (rightC ? "end" : "start") + '" style="fill:var(--fit)">crítico = ' + f(s.crit) + "</text>";
+  o += '<line x1="' + X(obsX) + '" x2="' + X(obsX) + '" y1="' + m.t + '" y2="' + (m.t + ph) + '" stroke="var(--pt)" stroke-width="3"/>';
+  o += '<text x="' + (X(obsX) + (right ? -6 : 6)) + '" y="' + (m.t + 30) + '" text-anchor="' + (right ? "end" : "start") + '" style="fill:var(--pt);font-weight:600">seu χ² = ' + f(s.chi) + "</text>";
+  o += '<text x="' + (m.l + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">valor de χ²</text>';
+  svgEl(o, W, H);
+}
+
+/* ---------- tabela de dados (entrada) ---------- */
+function renderTable() {
+  var d = getData(), t = $("dtab"), h = "", i, j;
+  if (d.type === "ind") {
+    h += "<tr><th></th>"; for (j = 0; j < d.cols.length; j++) h += '<th><input class="lbl" type="text" data-k="cl" data-j="' + j + '" value="' + esc(d.cols[j]) + '" aria-label="Nome da coluna ' + (j + 1) + '"></th>'; h += '<th class="num">Total</th></tr>';
+    for (i = 0; i < d.rows.length; i++) { h += '<tr><td><input class="lbl" type="text" data-k="rw" data-i="' + i + '" value="' + esc(d.rows[i]) + '" aria-label="Nome da linha ' + (i + 1) + '"></td>';
+      for (j = 0; j < d.cols.length; j++) h += '<td><input type="text" inputmode="numeric" data-k="o" data-i="' + i + '" data-j="' + j + '" value="' + d.obs[i][j] + '" aria-label="Contagem linha ' + (i + 1) + ' coluna ' + (j + 1) + '"></td>';
+      h += '<td class="num" id="rt' + i + '"></td></tr>'; }
+    h += '<tr class="key"><td>Total</td>'; for (j = 0; j < d.cols.length; j++) h += '<td class="num" id="ct' + j + '"></td>'; h += '<td class="num" id="tt"></td></tr>';
+  } else {
+    h += '<tr><th>Categoria</th><th class="num">Observado</th><th class="num">Peso esperado</th><th class="num">Esperado (E)</th></tr>';
+    for (i = 0; i < d.cats.length; i++) h += '<tr><td><input class="lbl" type="text" data-k="cat" data-i="' + i + '" value="' + esc(d.cats[i]) + '" aria-label="Nome da categoria ' + (i + 1) + '"></td>' +
+      '<td><input type="text" inputmode="numeric" data-k="of" data-i="' + i + '" value="' + d.obs[i] + '" aria-label="Observado ' + (i + 1) + '"></td>' +
+      '<td><input type="text" inputmode="decimal" data-k="w" data-i="' + i + '" value="' + esc(d.w[i]) + '" aria-label="Peso esperado ' + (i + 1) + '"></td><td class="num" id="ef' + i + '"></td></tr>';
+    h += '<tr class="key"><td>Total</td><td class="num" id="tt"></td><td class="num" id="tw"></td><td class="num" id="te"></td></tr>';
+  }
+  t.innerHTML = h;
+}
+function refreshTotals(d, s) {
+  var i, j, e;
+  if (d.type === "ind") {
+    var rt = [], ct = [], n = 0; for (j = 0; j < d.cols.length; j++) ct[j] = 0;
+    for (i = 0; i < d.rows.length; i++) { rt[i] = 0; for (j = 0; j < d.cols.length; j++) { rt[i] += d.obs[i][j]; ct[j] += d.obs[i][j]; } n += rt[i]; }
+    for (i = 0; i < rt.length; i++) { e = $("rt" + i); if (e) e.textContent = fi(rt[i]); } for (j = 0; j < ct.length; j++) { e = $("ct" + j); if (e) e.textContent = fi(ct[j]); } e = $("tt"); if (e) e.textContent = fi(n);
+  } else {
+    var tn = 0, tw = 0; for (i = 0; i < d.cats.length; i++) { tn += d.obs[i]; var w = parseW(d.w[i]); if (!isNaN(w)) tw += w; e = $("ef" + i); if (e) e.textContent = s.ok ? f(s.E[i]) : "–"; }
+    e = $("tt"); if (e) e.textContent = fi(tn); e = $("tw"); if (e) e.textContent = f(tw, 2).replace(",00", ""); e = $("te"); if (e) e.textContent = s.ok ? f(s.n) : "–";
+  }
+}
+function syncInputs(d) {
+  var ins = $("dtab").querySelectorAll("input[data-k]"), a;
+  for (var q = 0; q < ins.length; q++) { var el = ins[q], k = el.dataset.k, i = +el.dataset.i, j = +el.dataset.j; if (el === document.activeElement) continue;
+    if (k === "o") el.value = d.obs[i][j]; else if (k === "of") el.value = d.obs[i]; }
+}
+
+/* ---------- atualização geral ---------- */
+function update() {
+  var d = getData(), s = calc(d);
+  $("rl").value !== d.rl && document.activeElement !== $("rl") && ($("rl").value = d.rl || "");
+  if (d.type === "ind") { if (document.activeElement !== $("cl")) $("cl").value = d.cl || ""; }
+  $("clWrap").hidden = d.type !== "ind"; $("rlLab").textContent = d.type === "ind" ? "Variável das linhas (grupos)" : "Variável analisada";
+  renderSide(d, s); renderSteps(d, s); drawChart(d, s); refreshTotals(d, s); updateHint(d, s);
+  $("chart").setAttribute("aria-label", "Gráfico de " + (state.view === "dist" ? "distribuição de χ²" : state.view === "prop" ? "proporções" : "barras com contagens observadas e esperadas") + (s.ok && !isHidden() ? ". χ² = " + f(s.chi) + ", " + fpShort(s.p) : ""));
+}
+function updateHint(d, s) {
+  var v = state.view, h = "";
+  if (v === "cnt") h = "Barras: contagens observadas. Traço laranja: o esperado se H₀ fosse verdadeira." + (state.tg.edit ? " Arraste a bolinha do topo de uma barra para mudar a contagem." : " Toque numa barra para ver os números.");
+  else if (v === "prop") h = "Se as barras dos grupos tiverem as mesmas proporções da barra \"Esperado\" (linhas laranja), não há associação.";
+  else h = "Região laranja: os 5% de resultados mais extremos se só o acaso atuasse. Se a linha azul cair nela, p < 0,05.";
+  $("chartHint").textContent = h;
+}
+function updateTools() {
+  var v = state.view, hid = isHidden();
+  $("vDist").hidden = hid;
+  var tg = document.querySelectorAll("[data-t]");
+  for (var i = 0; i < tg.length; i++) { var t = tg[i].dataset.t, show = true;
+    if (v === "dist") show = t === "grid"; else if (v === "prop") show = t === "exp" || t === "grid"; else if (t === "edit") show = state.mode !== "challenge";
+    tg[i].hidden = !show; tg[i].setAttribute("aria-pressed", String(!!state.tg[t])); }
+  $("toolSep").hidden = false;
+  var vs = document.querySelectorAll("[data-v]"); for (i = 0; i < vs.length; i++) vs[i].setAttribute("aria-pressed", String(vs[i].dataset.v === v));
+}
+
+function setMode(m) {
+  state.mode = m; drag = null;
+  var chips = document.querySelectorAll(".chip[data-mode]"); for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", String(chips[i].dataset.mode === m));
+  $("simPanel").hidden = m !== "sim"; $("chPanel").hidden = m !== "challenge";
+  $("typeRow").hidden = m !== "custom";
+  var custom = m === "custom", pre = !!PRESETS[m];
+  $("structRow").hidden = !(custom || pre);
+  $("resetCase").hidden = !pre; ["addRow", "delRow", "addCol", "delCol"].forEach(function (id) { $(id).hidden = !custom; });
+  if (m === "challenge") { state.tg.edit = false; state.tg.exp = false; state.tg.contr = false; state.tg.res = false; if (!state.ch.data) newChallenge(); if (state.view === "dist") state.view = "cnt"; }
+  else if (m === "sim") { state.tg.exp = true; $("simPanel").hidden = false; if (!state.sim.data) newSample(); renderSimOut(); }
+  else if (!state.tg.exp && !state.tgTouched) state.tg.exp = true;
+  if (m === "sim" || m === "challenge") { $("structRow").hidden = true; }
+  if (custom) setTypeChips();
+  renderTable(); updateTools(); update();
+  $("pasteMsg").textContent = "";
+}
+function setTypeChips() { var cs = document.querySelectorAll("[data-type]"); for (var i = 0; i < cs.length; i++) cs[i].setAttribute("aria-pressed", String(cs[i].dataset.type === state.cu.type)); updateStruct(); }
+function updateStruct() { var d = getData(); $("addRow").textContent = d.type === "ind" ? "+ linha" : "+ categoria"; $("delRow").textContent = d.type === "ind" ? "− linha" : "− categoria"; $("addCol").hidden = d.type !== "ind" || state.mode !== "custom"; $("delCol").hidden = d.type !== "ind" || state.mode !== "custom"; }
+
+/* ---------- eventos ---------- */
+var toastT;
+function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2200); }
+function copyText(txt, okMsg) {
+  function fallback() { var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); toast(ok ? okMsg : "Não consegui copiar. Selecione e copie manualmente."); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast(okMsg); }, fallback); else fallback();
+}
+
+document.querySelectorAll(".chip[data-mode]").forEach(function (b) { b.addEventListener("click", function () { setMode(b.dataset.mode); }); });
+document.querySelectorAll("[data-v]").forEach(function (b) { b.addEventListener("click", function () { state.view = b.dataset.v; updateTools(); update(); }); });
+document.querySelectorAll("[data-t]").forEach(function (b) { b.addEventListener("click", function () { var t = b.dataset.t; state.tg[t] = !state.tg[t]; state.tgTouched = true; updateTools(); update(); }); });
+document.querySelectorAll("[data-type]").forEach(function (b) { b.addEventListener("click", function () { state.cu.type = b.dataset.type; setTypeChips(); renderTable(); update(); }); });
+
+$("dtab").addEventListener("input", function (e) {
+  var el = e.target, k = el.dataset.k; if (!k) return; var d = getData(), i = +el.dataset.i, j = +el.dataset.j, v;
+  if (k === "cl") d.cols[j] = el.value; else if (k === "rw") d.rows[i] = el.value; else if (k === "cat") d.cats[i] = el.value;
+  else if (k === "o" || k === "of") { if (!/^\s*\d{1,9}\s*$/.test(el.value)) { el.classList.add("bad"); return; } el.classList.remove("bad"); v = parseInt(el.value, 10); if (k === "o") d.obs[i][j] = v; else d.obs[i] = v; }
+  else if (k === "w") { d.w[i] = el.value; el.classList.toggle("bad", isNaN(parseW(el.value))); }
+  update();
+});
+$("rl").addEventListener("input", function () { getData().rl = this.value; update(); });
+$("cl").addEventListener("input", function () { getData().cl = this.value; update(); });
+
+$("addRow").addEventListener("click", function () { var d = getData(); if (d.type === "ind") { if (d.rows.length >= 6) return toast("No máximo 6 linhas."); d.rows.push("Grupo " + (d.rows.length + 1)); d.obs.push(d.cols.map(function () { return 10; })); }
+  else { if (d.cats.length >= 10) return toast("No máximo 10 categorias."); d.cats.push("Cat. " + (d.cats.length + 1)); d.obs.push(10); d.w.push("1"); } renderTable(); update(); });
+$("delRow").addEventListener("click", function () { var d = getData(); if (d.type === "ind") { if (d.rows.length <= 2) return toast("Mínimo de 2 linhas."); d.rows.pop(); d.obs.pop(); } else { if (d.cats.length <= 2) return toast("Mínimo de 2 categorias."); d.cats.pop(); d.obs.pop(); d.w.pop(); } renderTable(); update(); });
+$("addCol").addEventListener("click", function () { var d = getData(); if (d.cols.length >= 6) return toast("No máximo 6 colunas."); d.cols.push("Col. " + (d.cols.length + 1)); d.obs.forEach(function (r) { r.push(10); }); renderTable(); update(); });
+$("delCol").addEventListener("click", function () { var d = getData(); if (d.cols.length <= 2) return toast("Mínimo de 2 colunas."); d.cols.pop(); d.obs.forEach(function (r) { r.pop(); }); renderTable(); update(); });
+$("resetCase").addEventListener("click", function () { if (PRESETS[state.mode]) { state.work[state.mode] = clone(PRESETS[state.mode]); renderTable(); update(); toast("Exemplo restaurado."); } });
+
+/* colar tabela */
+function parsePaste(txt, type) {
+  var lines = txt.split(/\r?\n/).map(function (l) { return l.replace(/\s+$/, ""); }).filter(function (l) { return l.trim() !== ""; });
+  if (!lines.length) return { err: "Cole pelo menos duas linhas." };
+  var rows = lines.map(function (l) { return (/[\t;]/.test(l) ? l.split(/[\t;]/) : l.trim().split(/\s+/)).map(function (c) { return c.trim(); }); });
+  var isNum = function (c) { return /^\d+$/.test(c); }, isDec = function (c) { return c !== "" && !isNaN(Number(c.replace(",", "."))); };
+  if (type === "fit") {
+    var cats = [], obs = [], w = [];
+    for (var i = 0; i < rows.length; i++) { var r = rows[i]; if (!isNum(r[1] || "") ) { if (i === 0) continue; return { err: "Linha " + (i + 1) + ": use categoria, observado e (opcional) peso." }; }
+      cats.push(r[0] || "Cat. " + (cats.length + 1)); obs.push(parseInt(r[1], 10)); w.push(r[2] && isDec(r[2]) ? r[2] : "1"); }
+    if (cats.length < 2) return { err: "Precisa de pelo menos 2 categorias." }; return { d: { type: "fit", rl: "Categoria", cats: cats, obs: obs, w: w } };
+  }
+  var header = null;
+  if (!rows[0].slice(rows[0][0] === "" || !isNum(rows[0][0]) ? 1 : 0).some(isNum) && rows.length > 1) header = rows.shift();
+  var labels = [], mat = [];
+  for (var a = 0; a < rows.length; a++) { var rw = rows[a], lab = null; if (!isNum(rw[0])) { lab = rw[0]; rw = rw.slice(1); }
+    if (!rw.every(isNum)) return { err: "Há valores que não são números inteiros na linha " + (a + 1) + "." };
+    labels.push(lab || "Grupo " + (a + 1)); mat.push(rw.map(function (x) { return parseInt(x, 10); })); }
+  var C = mat[0].length; if (mat.length < 2 || C < 2) return { err: "A tabela precisa ter pelo menos 2 linhas e 2 colunas." };
+  if (mat.some(function (r) { return r.length !== C; })) return { err: "Todas as linhas precisam ter o mesmo número de colunas." };
+  if (mat.length > 6 || C > 6) return { err: "No máximo 6 linhas e 6 colunas." };
+  var cols = header ? header.filter(function (c, idx) { return !(idx === 0 && (c === "" || header.length === C + 1)); }) : []; if (cols.length !== C) cols = mat[0].map(function (x, idx) { return "Col. " + (idx + 1); });
+  return { d: { type: "ind", rl: "Grupo", cl: "Resposta", rows: labels, cols: cols, obs: mat } };
+}
+$("usePaste").addEventListener("click", function () {
+  var type = state.mode === "custom" ? state.cu.type : "ind", r = parsePaste($("paste").value, type);
+  if (r.err) { $("pasteMsg").textContent = r.err; return; }
+  state.cu[r.d.type] = r.d; state.cu.type = r.d.type; setMode("custom"); $("pasteMsg").textContent = "Dados carregados."; toast("Dados carregados.");
+});
+
+/* copiar */
+$("copyCsv").addEventListener("click", function () {
+  var d = getData(), out = "", i, j;
+  if (d.type === "ind") { out = "\t" + d.cols.join("\t") + "\n"; for (i = 0; i < d.rows.length; i++) out += d.rows[i] + "\t" + d.obs[i].join("\t") + "\n"; }
+  else { out = "Categoria\tObservado\tPeso esperado\n"; for (i = 0; i < d.cats.length; i++) out += d.cats[i] + "\t" + d.obs[i] + "\t" + d.w[i] + "\n"; }
+  copyText(out, "Dados copiados. Cole no Numbers ou no Planilhas.");
+});
+$("copyCap").addEventListener("click", function () {
+  var d = getData(), s = calc(d); if (!s.ok) return toast("Complete os dados primeiro.");
+  if (isHidden()) return toast("Responda ao desafio primeiro.");
+  var low = function (x) { return String(x || "").toLowerCase(); }, cap;
+  var stat = "χ²(" + s.gl + ", N = " + s.n + ") = " + f(s.chi) + "; " + fpShort(s.p) + (d.type === "ind" ? "; V de Cramér = " + f(s.V) : "; w de Cohen = " + f(s.V));
+  if (d.type === "ind") cap = "Figura 1. Contagens de " + low(d.cl || "resultado") + " em cada " + low(d.rl || "grupo") + " (n = " + s.n + "). As barras mostram o número observado e os traços tracejados o número esperado se não houvesse associação. Teste de qui-quadrado de independência: " + stat + ".";
+  else cap = "Figura 1. Contagens observadas de " + low(d.rl || "categoria") + " (n = " + s.n + "). Os traços tracejados mostram o número esperado sob H₀. Teste de qui-quadrado de aderência: " + stat + ".";
+  if (s.small) cap += " Atenção: há valores esperados menores que 5" + (s.fP !== undefined ? "; teste exato de Fisher: p = " + f(s.fP, 3) : "") + ".";
+  copyText(cap, "Legenda copiada.");
+});
+
+/* gráfico: dica e arrastar */
+var chartEl = $("chart"), tip = $("tip");
+chartEl.addEventListener("pointermove", function (e) {
+  if (drag) {
+    var rect = chartEl.getBoundingClientRect(), y = e.clientY - rect.top, v = Math.round((plotInfo.base - y) / plotInfo.ph * plotInfo.top);
+    v = Math.max(0, Math.min(Math.round(plotInfo.top), v)); var d = getData();
+    if (d.type === "ind") d.obs[drag.i][drag.j] = v; else d.obs[drag.i] = v;
+    syncInputs(d); update(); return;
+  }
+  var el = e.target.closest && e.target.closest("[data-tip]");
+  if (!el) { tip.hidden = true; return; }
+  var b = $("chartbox").getBoundingClientRect(); tip.innerHTML = el.getAttribute("data-tip"); tip.hidden = false;
+  var x = e.clientX - b.left + 12, y2 = e.clientY - b.top - 10; if (x + tip.offsetWidth > b.width) x = e.clientX - b.left - tip.offsetWidth - 12; tip.style.left = Math.max(0, x) + "px"; tip.style.top = Math.max(0, y2 - tip.offsetHeight) + "px";
+});
+chartEl.addEventListener("pointerleave", function () { tip.hidden = true; });
+chartEl.addEventListener("pointerdown", function (e) {
+  if (!(state.tg.edit && state.view === "cnt") || !plotInfo) return;
+  var el = e.target.closest && e.target.closest("[data-cell]"); if (!el) return;
+  drag = { i: +el.dataset.i, j: +el.dataset.j, top: plotInfo.top }; tip.hidden = true;
+  try { chartEl.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
+});
+function endDrag() { if (drag) { drag = null; update(); } }
+chartEl.addEventListener("pointerup", endDrag); chartEl.addEventListener("pointercancel", endDrag);
+
+/* simulador */
+function renderSimOut() { $("oP1").textContent = $("sP1").value + "%"; $("oP2").textContent = $("sP2").value + "%"; $("oN").textContent = $("sN").value; }
+["sP1", "sP2", "sN"].forEach(function (id) { $(id).addEventListener("input", function () { renderSimOut(); newSample(); $("repOut").textContent = ""; $("strip").innerHTML = ""; renderTable(); update(); }); });
+$("simNew").addEventListener("click", function () { newSample(); renderTable(); update(); });
+$("simRep").addEventListener("click", function () {
+  var p1 = +$("sP1").value / 100, p2 = +$("sP2").value / 100, n = +$("sN").value, hits = 0, h = "";
+  for (var i = 0; i < 20; i++) { var dd = { type: "ind", rows: ["a", "b"], cols: ["x", "y"], obs: sampleTable(n, p1, p2) }, s = calc(dd), sig = s.ok && s.sig; if (sig) hits++; h += '<span class="' + (sig ? "s1" : "s0") + '" title="' + (s.ok ? fpShort(s.p) : "amostra inválida") + '"></span>'; }
+  $("strip").innerHTML = h;
+  var eq = p1 === p2;
+  $("repOut").textContent = hits + " de 20 amostras deram p < 0,05 (verde). " + (eq ? "Não há diferença real, então o esperado é cerca de 1 em 20: esse é o falso positivo." : "Com essas taxas e n = " + n + ", o teste detecta a diferença em cerca de " + Math.round(hits / 20 * 100) + "% das réplicas. Aumente n e repita.");
+});
+
+/* desafio */
+$("chBtns").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-ans]"); if (!b || state.ch.revealed) return;
+  var ans = b.dataset.ans, ok = ans === state.ch.truth; state.ch.revealed = true; state.ch.tries++; if (ok) state.ch.hits++;
+  var s = calc(state.ch.data), why;
+  if (state.ch.truth === "small") why = "O menor esperado é " + f(s.minE) + ", abaixo de 5. O χ² (p = " + f(s.p, 3) + ") não é confiável.";
+  else why = "χ²(" + s.gl + ") = " + f(s.chi) + ", " + fpShort(s.p) + (s.sig ? ": há associação." : ": sem evidência de associação.");
+  $("chFeed").textContent = (ok ? "Certo. " : "Ainda não. ") + why; setChBtns(true); renderScore(); state.tg.exp = true; updateTools(); update();
+});
+$("chNext").addEventListener("click", function () { newChallenge(); state.tg.exp = false; state.tg.contr = false; state.tg.res = false; if (state.view === "dist") state.view = "cnt"; renderTable(); updateTools(); update(); });
+
+if (window.ResizeObserver) new ResizeObserver(function () { if (!drag) { var d = getData(); drawChart(d, calc(d)); } }).observe($("chartbox"));
+window.addEventListener("keydown", function (e) { if (e.key === "Escape") tip.hidden = true; });
+
+renderSimOut(); setMode("A");
+})();
+</script>
+</body>
+</html>

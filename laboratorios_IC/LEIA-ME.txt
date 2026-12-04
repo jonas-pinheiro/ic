@@ -1,0 +1,32 @@
+LABORATÓRIOS DE ESTATÍSTICA – pacote para o site da IC
+
+ARQUIVOS
+  index.html              página-índice com os três laboratórios
+  lab_teste_t_anova.html  Teste t e ANOVA (com post-hoc)
+  lab_regressao.html      Regressão linear
+  lab_quiquadrado.html    Qui-quadrado
+
+Cada arquivo é uma página única e autônoma: todo o código está dentro dele. Não há
+nada para instalar nem servidor. Só a fonte (IBM Plex) vem do Google Fonts; se estiver
+bloqueada, a página usa a fonte padrão do sistema e continua funcionando.
+
+COMO USAR NO SITE
+  1) Enviar os 4 arquivos para a mesma pasta do site e linkar para index.html
+     ou direto para cada laboratório.
+  2) Incorporar dentro de outra página (iframe):
+       <iframe src="lab_teste_t_anova.html" title="Laboratório de Teste t e ANOVA"
+               style="width:100%;height:1500px;border:0" loading="lazy"
+               allow="clipboard-write"></iframe>
+     Dica: o atributo allow="clipboard-write" libera os botões "Copiar legenda" e
+     "Copiar dados". Ajuste a altura (height) ao espaço da sua página.
+  3) Wix, WordPress, Google Sites etc.: use o bloco "Incorporar / HTML / iframe" com
+     o endereço público do arquivo hospedado.
+
+TEMA CLARO OU ESCURO
+  Por padrão a página segue o tema do aparelho. Para forçar, acrescente ao endereço:
+     lab_regressao.html?tema=claro      ou      lab_regressao.html?tema=escuro
+  (vale para os quatro arquivos).
+
+OBSERVAÇÕES
+  - Os dados dos exemplos são fictícios, criados para as aulas (exceto Mendel, histórico).
+  - Nada é enviado a servidor algum: os cálculos acontecem no navegador do aluno.
