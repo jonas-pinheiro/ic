@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premiações em Feiras Científicas · IC Junior · Colégio Interativa</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+.navbar { position: sticky; top: 0; z-index: 100; height: 60px; background: #0d2b4e; display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; font-family: "Inter", sans-serif; }
+.navbar-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.navbar-brand img { height: 36px; width: auto; }
+.navbar-brand span { font-size: 0.95rem; font-weight: 700; color: #fff; }
+.navbar-breadcrumb { font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+.navbar-breadcrumb a { color: rgba(255,255,255,0.6); text-decoration: none; }
+.navbar-breadcrumb a:hover { color: #e6f7f5; }
+.navbar-breadcrumb span { color: rgba(255,255,255,0.9); }
+.back-link { display: inline-block; margin: 16px 0 0 20px; font-size: 13px; font-weight: 600; color: #2a9d8f; text-decoration: none; font-family: "Inter", sans-serif; }
+.back-link:hover { text-decoration: underline; }
+.site-footer { text-align: center; font-size: 0.78rem; color: #5a6a7a; padding: 2rem 1.5rem; border-top: 1px solid #dce3ec; font-family: "Inter", sans-serif; }
+/* Tudo está dentro de .ic-viz: pode ser colado em qualquer página sem afetar o resto do site. */
+.ic-viz{
+  --surface:#ffffff; --card:#ffffff; --bg:#f4f6f9;
+  --text:#1c2a3a; --text-2:#5a6a7a; --grid:#dce3ec; --axis:#b9c4cd;
+  --seq-track:#e6f7f5; --seq-fill:#2a9d8f;
+  --o1:#0d2b4e; --o2:#1f7268; --o3:#2a9d8f; --o4:#a8dfd9; --o5:#5a6a7a;
+  --nac:#2a9d8f; --int:#e9c46a;
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--text); background:var(--bg); padding:20px; line-height:1.4; box-sizing:border-box;
+}
+.ic-viz *{box-sizing:border-box}
+.ic-viz h1{font-size:clamp(22px,3.4vw,30px);margin:0 0 4px;font-weight:800;letter-spacing:-.01em;color:#0d2b4e}
+.ic-viz .sub{color:var(--text-2);margin:0 0 16px;font-size:15px}
+.ic-viz .bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:0 0 16px}
+.ic-viz .bar label{font-size:14px;color:var(--text-2);display:flex;gap:8px;align-items:center}
+.ic-viz select{font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:6px 10px}
+.ic-viz .chips{display:flex;gap:8px;flex-wrap:wrap}
+.ic-viz button.chip{font:inherit;font-size:13px;color:var(--text);background:var(--card);border:1px solid var(--axis);border-radius:999px;padding:5px 12px;cursor:pointer}
+.ic-viz button.chip:hover{border-color:var(--seq-fill)}
+.ic-viz button.chip[aria-pressed="true"]{background:var(--seq-fill);border-color:var(--seq-fill);color:#fff}
+.ic-viz .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.ic-viz .kpi{background:var(--card);border-radius:12px;padding:14px 16px;border:1px solid var(--grid)}
+.ic-viz .kpi b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ic-viz .kpi span{display:block;color:var(--text-2);font-size:13px;margin-top:4px}
+.ic-viz .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.ic-viz .card{background:var(--card);border-radius:12px;padding:16px 16px 12px;border:1px solid var(--grid);min-width:0}
+.ic-viz .card.wide{grid-column:1/-1}
+.ic-viz h2{font-size:17px;margin:0 0 2px}
+.ic-viz .note{color:var(--text-2);font-size:13px;margin:0 0 10px}
+.ic-viz .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text);margin:4px 0 6px}
+.ic-viz .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ic-viz svg{display:block;width:100%;height:auto;overflow:visible}
+.ic-viz svg text{font-family:inherit;fill:var(--text-2);font-size:12px}
+.ic-viz svg text.strong{fill:var(--text);font-weight:600}
+.ic-viz .hit{fill:transparent;cursor:default}
+.ic-viz .hit:hover{fill:rgba(128,128,128,.10)}
+.ic-viz .tip{position:fixed;pointer-events:none;z-index:9999;background:var(--card);color:var(--text);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:260px;display:none}
+.ic-viz .tip b{display:block;margin-bottom:2px}
+.ic-viz .tip .r{display:flex;justify-content:space-between;gap:16px;font-variant-numeric:tabular-nums}
+.ic-viz details{margin-top:16px;background:var(--card);border:1px solid var(--grid);border-radius:12px;padding:12px 16px}
+.ic-viz summary{cursor:pointer;font-weight:600}
+.ic-viz table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px;font-variant-numeric:tabular-nums}
+.ic-viz th,.ic-viz td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--grid)}
+.ic-viz th:first-child,.ic-viz td:first-child{text-align:left}
+.ic-viz .scroll{overflow-x:auto}
+.ic-viz .foot{color:var(--text-2);font-size:12.5px;margin-top:16px}
+.ic-viz .foot li{margin-bottom:4px}
+@media (forced-colors:active){.ic-viz svg rect[data-s]{stroke:CanvasText;stroke-width:1}}
+</style>
+</head>
+<body style="margin:0">
+<div class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <img src="logo_interativa_fundoescuro.webp" alt="Colégio Interativa">
+    <span>IC Junior</span>
+  </a>
+  <div class="navbar-breadcrumb"><a href="index.html">Início</a> / <span>Premiações em Feiras</span></div>
+</div>
+<a href="index.html#premiacoes" class="back-link">← Voltar para o início</a>
+<div class="ic-viz" id="icviz">
+  <h1>Iniciação Científica do Colégio Interativa em feiras científicas</h1>
+  <p class="sub">Participações, premiações e credenciamentos de projetos ao longo da história da IC, de 2005 a 2026.</p>
+
+  <div class="bar">
+    <label>De <select id="y0"></select></label>
+    <label>até <select id="y1"></select></label>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <section class="card wide">
+      <h2>Participações e premiações por ano</h2>
+      <p class="note" id="n-ano"></p>
+      <div class="legend"><span><i style="background:var(--seq-track)"></i>Participações de projetos</span><span><i style="background:var(--seq-fill)"></i>Projetos premiados</span></div>
+      <div id="c-ano"></div>
+      <h2 style="margin-top:14px;font-size:15px">Taxa de premiação por ano</h2>
+      <p class="note">Proporção de participações que renderam algum prêmio. Pontos vazios: anos com menos de 8 participações, onde a taxa oscila muito.</p>
+      <div id="c-taxa"></div>
+    </section>
+
+    <section class="card wide">
+      <h2>Colocações conquistadas por ano</h2>
+      <p class="note">Cada projeto premiado conta uma vez, pela melhor colocação obtida. “Outros prêmios” reúne menções honrosas, destaques, bolsas e prêmios especiais.</p>
+      <div class="legend" id="lg-col"></div>
+      <div id="c-col"></div>
+    </section>
+
+    <section class="card">
+      <h2>Feiras em que mais participamos</h2>
+      <p class="note">Barra clara = participações; barra escura = projetos premiados.</p>
+      <div id="c-feira"></div>
+    </section>
+
+    <section class="card">
+      <h2>Áreas do conhecimento</h2>
+      <p class="note">Barra clara = participações; barra escura = projetos premiados.</p>
+      <div id="c-area"></div>
+      <h2 style="margin-top:14px;font-size:15px">Alcance da feira</h2>
+      <div id="c-tipo"></div>
+    </section>
+
+    <section class="card wide">
+      <h2>Credenciamentos para outras feiras</h2>
+      <p class="note">Projetos que, pelo resultado em uma feira, foram convidados ou classificados para outra, no Brasil ou no exterior.</p>
+      <div class="legend"><span><i style="background:var(--nac)"></i>Nacional</span><span><i style="background:var(--int)"></i>Internacional</span></div>
+      <div id="c-cred"></div>
+    </section>
+  </div>
+
+  <details>
+    <summary>Ver os números em tabela</summary>
+    <div class="scroll"><table id="tbl"></table></div>
+  </details>
+
+  <ul class="foot">
+    <li><b>Como contamos.</b> Cada participação é um projeto em uma feira: um projeto com vários estudantes conta uma vez, e o mesmo projeto em feiras diferentes ou em anos diferentes conta separadamente.</li>
+    <li><b>Premiação</b> é qualquer reconhecimento registrado (colocação, menção honrosa, destaque ou prêmio especial). Quando há mais de uma colocação no mesmo projeto, vale a melhor.</li>
+    <li>Os registros dos primeiros anos são menos numerosos, então comparações entre períodos devem considerar o número de participações. Os dados de 2026 vão até novembro.</li>
+  </ul>
+  <div class="tip" id="tip"></div>
+</div>
+<footer class="site-footer">Portal de Iniciação Científica Junior · Colégio Interativa · Londrina-PR · Uso interno</footer>
+
+<script>
+(function(){
+"use strict";
+// [ano, feira, alcance, área, nº de estudantes, colocação (-1 sem prêmio, 0 outro prêmio, 1–4), credenciamento (0 não, 1 nacional, 2 internacional)]
+var DATA = [[2005,"SBPC","Nacional","Biológicas",2,1,0],[2005,"SBPC","Nacional","Biológicas",1,0,0],[2006,"FEBRACE","Nacional","Exatas e da Terra",1,-1,0],[2006,"FEBRACE","Nacional","Biológicas",1,2,2],[2006,"ISEF","Internacional","Biológicas",1,-1,0],[2006,"SBPC","Nacional","Biológicas",1,-1,0],[2007,"FEBRACE","Nacional","Humanas",1,-1,0],[2007,"FEBRACE","Nacional","Biológicas",1,0,0],[2007,"FEBRACE","Nacional","Biológicas",1,3,0],[2007,"FEBRACE","Nacional","Biológicas",1,2,2],[2007,"ISEF","Internacional","Biológicas",1,-1,0],[2007,"Mostra Jovem Talento","Nacional","Humanas",1,0,0],[2007,"Mostra Jovem Talento","Nacional","Biológicas",1,0,0],[2007,"Mostra Jovem Talento","Nacional","Biológicas",2,-1,0],[2007,"SBPC","Nacional","Biológicas",1,-1,0],[2007,"SBPC","Nacional","Biológicas",1,0,0],[2008,"FEBRACE","Nacional","Biológicas",1,0,1],[2008,"FEBRACE","Nacional","Exatas e da Terra",1,0,2],[2008,"FEBRACE","Nacional","Sociais Aplicadas",2,-1,0],[2008,"ISEF","Internacional","Biológicas",1,-1,0],[2008,"SBPC","Nacional","Exatas e da Terra",1,0,0],[2009,"FEBRACE","Nacional","Biológicas",1,-1,1],[2009,"FEBRACE","Nacional","Sociais Aplicadas",3,-1,0],[2009,"FEBRACE","Nacional","Biológicas",3,-1,0],[2009,"FEBRACE","Nacional","Exatas e da Terra",1,-1,0],[2009,"FEBRACE","Nacional","Exatas e da Terra",1,-1,0],[2009,"Mostra Jovem Talento","Nacional","Exatas e da Terra",1,0,0],[2010,"FEBRACE","Nacional","Sociais Aplicadas",1,0,0],[2010,"FEBRACE","Nacional","Biológicas",1,3,2],[2010,"FEBRACE","Nacional","Agrárias",3,2,1],[2010,"FEBRACE","Nacional","Sociais Aplicadas",3,-1,0],[2010,"FEBRACE","Nacional","Biológicas",1,-1,0],[2010,"ISEF","Internacional","Biológicas",1,-1,2],[2010,"Mostra Jovem Talento","Nacional","Humanas",1,0,0],[2010,"Mostra Jovem Talento","Nacional","Biológicas",3,0,0],[2010,"Mostratec","Nacional","Humanas",1,-1,2],[2011,"FEBRACE","Nacional","Exatas e da Terra",3,3,0],[2011,"FEBRACE","Nacional","Exatas e da Terra",2,-1,0],[2011,"FEBRACE","Nacional","Biológicas",5,0,0],[2011,"Giovanni e Le Scienze - Milão Itália","Internacional","Sociais Aplicadas",2,-1,0],[2011,"Mostratec","Nacional","Biológicas",3,-1,0],[2011,"Mostratec","Nacional","Sociais Aplicadas",2,0,0],[2012,"FEBRACE","Nacional","Biológicas",3,-1,0],[2012,"FEBRACE","Nacional","Sociais Aplicadas",3,-1,0],[2012,"FEBRACE","Nacional","Sociais Aplicadas",2,-1,0],[2012,"FEBRACE","Nacional","Humanas",1,-1,0],[2012,"FEBRACE","Nacional","Biológicas",2,-1,2],[2012,"London International Youth Science","Internacional","Biológicas",1,-1,0],[2012,"Mostratec","Nacional","Biológicas",2,-1,0],[2012,"Mostratec","Nacional","Sociais Aplicadas",1,-1,0],[2013,"Ciência Jovem","Nacional","Exatas e da Terra",2,0,2],[2013,"FEBRACE","Nacional","Saúde",2,-1,0],[2013,"FEBRACE","Nacional","Exatas e da Terra",3,-1,0],[2013,"FEBRACE","Nacional","Exatas e da Terra",2,2,2],[2013,"FEBRACE","Nacional","Engenharias",3,-1,0],[2013,"Ficiências","Nacional","Biológicas",2,-1,0],[2013,"Ficiências","Nacional","Exatas e da Terra",3,-1,0],[2013,"Ficiências","Nacional","Biológicas",3,3,0],[2013,"Ficiências","Nacional","Biológicas",2,-1,0],[2013,"Genius Olympiad","Internacional","Exatas e da Terra",2,-1,0],[2013,"Google Science Fair","Internacional","Exatas e da Terra",2,-1,0],[2013,"MILSET Brasil","Nacional","Exatas e da Terra",2,3,2],[2013,"Mostratec","Nacional","Exatas e da Terra",2,-1,0],[2014,"Ciência Jovem","Nacional","Exatas e da Terra",2,-1,0],[2014,"FEBRACE","Nacional","Exatas e da Terra",3,-1,0],[2014,"FEBRACE","Nacional","Exatas e da Terra",2,0,2],[2014,"Ficiências","Nacional","Exatas e da Terra",1,0,0],[2014,"ISEF","Nacional","Exatas e da Terra",2,-1,0],[2015,"Ciência Jovem","Nacional","Biológicas",2,-1,0],[2015,"Ciência Jovem","Nacional","Biológicas",3,-1,0],[2015,"Ciência Jovem","Nacional","Biológicas",2,-1,0],[2015,"FEBRACE","Nacional","Exatas e da Terra",1,0,0],[2015,"FEBRACE","Nacional","Biológicas",1,0,0],[2015,"Ficiências","Nacional","Exatas e da Terra",1,-1,0],[2015,"Ficiências","Nacional","Biológicas",2,-1,0],[2015,"Ficiências","Nacional","Saúde",1,1,0],[2015,"Ficiências","Nacional","Exatas e da Terra",1,-1,0],[2015,"Ficiências","Nacional","Exatas e da Terra",3,-1,0],[2015,"Ficiências","Nacional","Exatas e da Terra",3,-1,0],[2015,"Genius Olympiad","Internacional","Outras / sem classificação",1,0,0],[2015,"Genius Olympiad","Internacional","Exatas e da Terra",2,2,0],[2015,"MILSET Brasil","Nacional","Biológicas",2,-1,0],[2015,"Mostratec","Nacional","Biológicas",2,0,1],[2016,"CONGRESSO BRASILEIRO DE ECOTOXICOLOGIA","Nacional","Biológicas",2,-1,0],[2016,"Ciência Jovem","Nacional","Sociais Aplicadas",1,-1,0],[2016,"Ciência Jovem","Nacional","Biológicas",1,-1,1],[2016,"Ciência Jovem","Nacional","Exatas e da Terra",1,-1,0],[2016,"Encontro Nacional da Internacional de Semilleros de Investigação","Internacional","Biológicas",2,-1,0],[2016,"FEBRACE","Nacional","Biológicas",2,-1,0],[2016,"FEBRACE","Nacional","Saúde",1,0,2],[2016,"FEBRACE","Nacional","Sociais Aplicadas",1,0,0],[2016,"Ficiências","Nacional","Humanas",3,-1,0],[2016,"Ficiências","Nacional","Exatas e da Terra",1,-1,0],[2016,"Ficiências","Nacional","Exatas e da Terra",1,0,0],[2016,"Genius Olympiad","Internacional","Exatas e da Terra",1,0,0],[2016,"Genius Olympiad","Internacional","Exatas e da Terra",2,2,0],[2016,"Google Science Fair","Internacional","Saúde",1,0,0],[2016,"ISEF","Internacional","Saúde",1,4,0],[2016,"MILSET Brasil","Nacional","Biológicas",2,2,2],[2016,"MILSET Brasil","Nacional","Saúde",1,2,2],[2016,"Mostratec","Nacional","Exatas e da Terra",1,-1,0],[2016,"Mostratec","Nacional","Biológicas",2,0,2],[2016,"SBPC","Nacional","Saúde",1,-1,0],[2017,"Ciência Jovem","Nacional","Engenharias",1,-1,0],[2017,"Expo Science International","Internacional","Humanas",1,-1,2],[2017,"FEBRACE","Nacional","Exatas e da Terra",1,0,0],[2017,"FEBRACE","Nacional","Exatas e da Terra",2,-1,0],[2017,"FEBRACE","Nacional","Saúde",1,1,2],[2017,"Ficiências","Nacional","Sociais Aplicadas",1,0,0],[2017,"Ficiências","Nacional","Outras / sem classificação",2,1,0],[2017,"Ficiências","Nacional","Exatas e da Terra",2,-1,0],[2017,"Genius Olympiad","Internacional","Exatas e da Terra",2,0,0],[2017,"Genius Olympiad","Internacional","Biológicas",1,-1,0],[2017,"ISEF","Internacional","Saúde",1,-1,0],[2017,"MOCINN","Nacional","Biológicas",1,1,2],[2017,"MOCINN","Nacional","Exatas e da Terra",2,-1,0],[2017,"MOCINN","Nacional","Agrárias",2,1,2],[2017,"Mostratec","Nacional","Biológicas",1,0,2],[2017,"Mostratec","Nacional","Exatas e da Terra",1,-1,0],[2017,"Mostratec","Nacional","Saúde",1,0,0],[2017,"Mostratec Júnior","Nacional","Sociais Aplicadas",1,-1,0],[2018,"FEBIC","Nacional","Exatas e da Terra",1,-1,0],[2018,"FEBIC","Nacional","Exatas e da Terra",1,-1,0],[2018,"FEBIC","Nacional","Exatas e da Terra",2,0,0],[2018,"FEBRACE","Nacional","Engenharias",1,3,0],[2018,"FEBRACE","Nacional","Saúde",1,1,2],[2018,"Ficiências","Nacional","Exatas e da Terra",2,-1,0],[2018,"Ficiências","Nacional","Engenharias",3,2,0],[2018,"Genius Olympiad","Internacional","Exatas e da Terra",1,0,0],[2018,"Genius Olympiad","Internacional","Exatas e da Terra",1,-1,0],[2018,"ICYS","Internacional","Saúde",1,3,0],[2018,"ISEF","Internacional","Biológicas",1,-1,0],[2018,"ISEF","Internacional","Saúde",1,3,0],[2018,"ISSI","Internacional","Saúde",1,-1,0],[2018,"MILSET Brasil","Nacional","Humanas",1,1,2],[2018,"MILSET Brasil","Nacional","Humanas",1,1,2],[2018,"MILSET Brasil","Nacional","Exatas e da Terra",2,-1,1],[2018,"MILSET Brasil","Nacional","Sociais Aplicadas",1,-1,1],[2018,"MILSET Brasil","Nacional","Agrárias",1,3,2],[2018,"Mostratec","Nacional","Humanas",1,-1,0],[2018,"Mostratec","Nacional","Engenharias",1,3,2],[2018,"Mostratec Júnior","Nacional","Outras / sem classificação",2,3,0],[2018,"Mostratec Júnior","Nacional","Outras / sem classificação",1,2,2],[2018,"SciTech 2018 – Instituto Technion Israel","Internacional","Engenharias",1,-1,0],[2019,"BROADCOM MASTER","Internacional","Biológicas",1,-1,0],[2019,"FEBIC","Nacional","Humanas",1,-1,0],[2019,"FEBIC","Nacional","Humanas",2,0,0],[2019,"FEBIC","Nacional","Biológicas",2,-1,0],[2019,"FEBIC","Nacional","Humanas",1,-1,0],[2019,"FEBIC","Nacional","Exatas e da Terra",2,-1,2],[2019,"FEBRACE","Nacional","Humanas",1,2,0],[2019,"FEBRACE","Nacional","Exatas e da Terra",2,-1,0],[2019,"FeNaDante","Nacional","Biológicas",1,0,0],[2019,"Fenecit","Nacional","Humanas",1,3,2],[2019,"Fenecit","Nacional","Humanas",1,4,2],[2019,"Fenecit","Nacional","Biológicas",3,4,1],[2019,"Fenecit","Nacional","Exatas e da Terra",2,-1,1],[2019,"Fenecit","Nacional","Engenharias",3,-1,2],[2019,"Fenecit","Nacional","Saúde",3,-1,1],[2019,"Fenecit","Nacional","Humanas",2,0,2],[2019,"Fenecit","Nacional","Humanas",1,1,2],[2019,"Fenecit","Nacional","Biológicas",1,3,2],[2019,"Fenecit","Nacional","Exatas e da Terra",1,-1,1],[2019,"Ficiências","Nacional","Sociais Aplicadas",1,-1,0],[2019,"Ficiências","Nacional","Exatas e da Terra",2,-1,0],[2019,"Genius Olympiad","Internacional","Biológicas",2,2,0],[2019,"Genius Olympiad","Internacional","Engenharias",1,-1,0],[2019,"ISEF","Internacional","Engenharias",1,-1,0],[2019,"MILSET Brasil","Nacional","Sociais Aplicadas",1,-1,1],[2019,"MILSET Brasil","Nacional","Biológicas",1,-1,2],[2019,"MILSET Brasil","Nacional","Exatas e da Terra",2,2,2],[2019,"Mostratec","Nacional","Exatas e da Terra",2,-1,0],[2019,"Mostratec","Nacional","Biológicas",2,-1,0],[2019,"Mostratec Júnior","Nacional","Outras / sem classificação",1,3,1],[2019,"Mostratec Júnior","Nacional","Outras / sem classificação",2,-1,0],[2019,"Youth Science Meeting","Internacional","Sociais Aplicadas",1,-1,0],[2020,"FBJC","Nacional","Humanas",1,1,0],[2020,"FBJC","Nacional","Humanas",1,-1,0],[2020,"FBJC","Nacional","Humanas",1,-1,0],[2020,"FEBIC","Nacional","Humanas",3,-1,0],[2020,"FEBIC","Nacional","Humanas",2,-1,0],[2020,"FEBIC","Nacional","Engenharias",3,-1,0],[2020,"FEBIC","Nacional","Humanas",2,-1,0],[2020,"FEBIC","Nacional","Biológicas",2,-1,0],[2020,"FEBIC","Nacional","Engenharias",2,-1,0],[2020,"FEBIC","Nacional","Humanas",2,-1,0],[2020,"FEBIC","Nacional","Exatas e da Terra",2,-1,0],[2020,"FEBIC","Nacional","Agrárias",2,-1,0],[2020,"FEBRACE","Nacional","Humanas",1,1,2],[2020,"FEBRACE","Nacional","Agrárias",1,4,0],[2020,"FeNaDante","Nacional","Biológicas",3,3,0],[2020,"FeNaDante","Nacional","Exatas e da Terra",2,-1,0],[2020,"Fenecit","Nacional","Humanas",1,-1,0],[2020,"Fenecit","Nacional","Humanas",1,-1,0],[2020,"Fenecit","Nacional","Humanas",1,-1,0],[2020,"Fenecit","Nacional","Engenharias",1,-1,0],[2020,"Fenecit","Nacional","Exatas e da Terra",1,-1,1],[2020,"Ficiências","Nacional","Saúde",1,3,0],[2020,"Genius Olympiad","Internacional","Exatas e da Terra",2,-1,0],[2020,"Genius Olympiad","Internacional","Engenharias",2,-1,0],[2020,"ISEF","Internacional","Humanas",1,-1,0],[2020,"Mostratec","Nacional","Exatas e da Terra",2,-1,0],[2020,"Mostratec","Nacional","Engenharias",3,-1,0],[2020,"Mostratec","Nacional","Engenharias",2,-1,0],[2020,"Mostratec","Nacional","Biológicas",2,-1,0],[2020,"Mostratec","Nacional","Agrárias",1,-1,0],[2021,"FBJC","Nacional","Exatas e da Terra",2,1,1],[2021,"FBJC","Nacional","Engenharias",2,-1,0],[2021,"FEBIC","Nacional","Biológicas",2,-1,0],[2021,"FEBIC","Nacional","Humanas",2,-1,0],[2021,"FEBIC","Nacional","Agrárias",4,-1,0],[2021,"FEBIC","Nacional","Exatas e da Terra",2,-1,1],[2021,"FEBRACE","Nacional","Exatas e da Terra",2,-1,0],[2021,"FeNaDante","Nacional","Exatas e da Terra",2,-1,0],[2021,"FeNaDante","Nacional","Humanas",2,-1,1],[2021,"FeNaDante","Nacional","Engenharias",2,-1,0],[2021,"Fenecit","Nacional","Humanas",1,-1,0],[2021,"Fenecit","Nacional","Humanas",1,-1,0],[2021,"Fenecit","Nacional","Humanas",1,-1,0],[2021,"MILSET Brasil","Nacional","Humanas",1,-1,0],[2021,"MILSET Brasil","Nacional","Biológicas",1,-1,0],[2021,"MOCICA","Nacional","Humanas",2,2,0],[2021,"Mostratec","Nacional","Humanas",1,0,0],[2021,"Mostratec","Nacional","Humanas",3,-1,0],[2021,"Mostratec","Nacional","Humanas",1,4,0],[2021,"Mostratec","Nacional","Humanas",1,3,0],[2021,"Mostratec","Nacional","Biológicas",1,3,2],[2021,"Mostratec","Nacional","Biológicas",2,-1,0],[2021,"Mostratec","Nacional","Humanas",2,-1,0],[2021,"Mostratec","Nacional","Biológicas",2,0,0],[2021,"Mostratec","Nacional","Sociais Aplicadas",2,-1,0],[2021,"Mostratec","Nacional","Outras / sem classificação",1,3,0],[2021,"Mostratec","Nacional","Humanas",1,-1,0],[2021,"Mostratec","Nacional","Humanas",1,-1,0],[2021,"Mostratec","Nacional","Humanas",1,-1,0],[2021,"Mostratec","Nacional","Outras / sem classificação",3,4,0],[2021,"Mostratec","Nacional","Biológicas",2,-1,0],[2021,"Mostratec","Nacional","Humanas",1,-1,0],[2021,"Mostratec","Nacional","Humanas",1,-1,0],[2021,"Mostratec","Nacional","Exatas e da Terra",2,-1,0],[2021,"Mostratec","Nacional","Engenharias",3,-1,0],[2022,"Expo Science Asia - ESA","Internacional","Humanas",1,1,0],[2022,"FBJC","Nacional","Humanas",1,-1,0],[2022,"FBJC","Nacional","Humanas",1,-1,0],[2022,"FBJC","Nacional","Biológicas",1,3,2],[2022,"FBJC","Nacional","Engenharias",1,-1,0],[2022,"FBJC","Nacional","Humanas",1,-1,0],[2022,"FEBIC","Nacional","Humanas",1,-1,0],[2022,"FEBIC","Nacional","Humanas",1,0,1],[2022,"FEBIC","Nacional","Humanas",1,0,1],[2022,"FEBIC","Nacional","Exatas e da Terra",2,-1,0],[2022,"FEBIC","Nacional","Exatas e da Terra",1,-1,0],[2022,"FEBIC","Nacional","Humanas",1,-1,0],[2022,"FEBIC","Nacional","Biológicas",3,0,2],[2022,"FEBIC","Nacional","Humanas",1,2,2],[2022,"FEBRACE","Nacional","Biológicas",1,2,0],[2022,"FEBRACE","Nacional","Engenharias",1,-1,0],[2022,"FEBRACE","Nacional","Sociais Aplicadas",2,-1,0],[2022,"FEBRACE","Nacional","Humanas",1,-1,0],[2022,"FEMIC","Nacional","Humanas",1,0,0],[2022,"FEMIC","Nacional","Humanas",1,-1,0],[2022,"FEMIC","Nacional","Humanas",1,-1,0],[2022,"FEMIC","Nacional","Biológicas",3,-1,0],[2022,"FEMIC","Nacional","Exatas e da Terra",1,-1,0],[2022,"FeNaDante","Nacional","Engenharias",1,-1,1],[2022,"FeNaDante","Nacional","Humanas",1,2,1],[2022,"Fenecit","Nacional","Humanas",1,4,2],[2022,"Fenecit","Nacional","Humanas",3,3,2],[2022,"Fenecit","Nacional","Biológicas",2,3,2],[2022,"Fenecit","Nacional","Humanas",1,1,2],[2022,"Fenecit","Nacional","Exatas e da Terra",2,3,1],[2022,"Fenecit","Nacional","Humanas",1,4,0],[2022,"Fenecit","Nacional","Biológicas",2,2,2],[2022,"Fenecit","Nacional","Sociais Aplicadas",1,4,2],[2022,"Fenecit","Nacional","Humanas",1,0,2],[2022,"Fenecit","Nacional","Exatas e da Terra",2,4,2],[2022,"Fenecit","Nacional","Biológicas",1,2,2],[2022,"Fenecit","Nacional","Humanas",1,2,2],[2022,"Ficiências","Nacional","Exatas e da Terra",1,-1,0],[2022,"Ficiências","Nacional","Biológicas",1,1,0],[2022,"Ficiências","Nacional","Biológicas",1,-1,0],[2022,"Genius Olympiad","Internacional","Biológicas",1,2,0],[2022,"Genius Olympiad","Internacional","Engenharias",1,-1,0],[2022,"MILSET Brasil","Nacional","Humanas",1,2,1],[2022,"MILSET Brasil","Nacional","Humanas",1,4,1],[2022,"MILSET Brasil","Nacional","Engenharias",2,2,2],[2022,"MILSET Brasil","Nacional","Humanas",1,-1,1],[2022,"MILSET Brasil","Nacional","Biológicas",2,2,2],[2022,"Mostratec","Nacional","Humanas",1,2,0],[2022,"Mostratec","Nacional","Biológicas",1,1,2],[2022,"Mostratec Júnior","Nacional","Humanas",1,-1,0],[2022,"Mostratec Júnior","Nacional","Exatas e da Terra",1,-1,0],[2022,"Mostratec Júnior","Nacional","Biológicas",1,-1,2],[2023,"ESI (México)","Internacional","Humanas",1,1,0],[2023,"FEBIC","Nacional","Humanas",3,0,1],[2023,"FEBIC","Nacional","Exatas e da Terra",2,2,1],[2023,"FEBIC","Nacional","Exatas e da Terra",1,-1,0],[2023,"FEBIC","Nacional","Humanas",1,-1,0],[2023,"FEBIC","Nacional","Humanas",1,2,1],[2023,"FEBIC","Nacional","Humanas",1,0,1],[2023,"FEBIC","Nacional","Engenharias",1,-1,0],[2023,"FEBIC","Nacional","Exatas e da Terra",2,-1,0],[2023,"FEBIC","Nacional","Exatas e da Terra",1,-1,0],[2023,"FEBIC","Nacional","Humanas",1,-1,0],[2023,"FEBIC","Nacional","Humanas",2,-1,0],[2023,"FEBIC","Nacional","Humanas",1,-1,0],[2023,"FEBIC","Nacional","Humanas",1,-1,0],[2023,"FEBIC","Nacional","Saúde",2,-1,0],[2023,"FEBIC","Nacional","Biológicas",1,-1,0],[2023,"FEBIC","Nacional","Humanas",1,-1,0],[2023,"FEBIC","Nacional","Engenharias",1,2,1],[2023,"FEBIC","Nacional","Exatas e da Terra",1,0,1],[2023,"FEBRACE","Nacional","Biológicas",1,3,2],[2023,"FeNaDante","Nacional","Humanas",1,0,2],[2023,"FeNaDante","Nacional","Exatas e da Terra",2,1,1],[2023,"Fenecit","Nacional","Biológicas",2,3,2],[2023,"Fenecit","Nacional","Agrárias",2,0,2],[2023,"Fenecit","Nacional","Humanas",1,4,1],[2023,"Fenecit","Nacional","Sociais Aplicadas",1,3,2],[2023,"Fenecit","Nacional","Engenharias",1,0,2],[2023,"Fenecit","Nacional","Humanas",2,-1,1],[2023,"Fenecit","Nacional","Biológicas",1,0,2],[2023,"Fenecit","Nacional","Humanas",1,-1,1],[2023,"Fenecit","Nacional","Humanas",1,-1,1],[2023,"Fenecit","Nacional","Exatas e da Terra",1,-1,1],[2023,"Fenecit","Nacional","Engenharias",1,-1,2],[2023,"Ficiências","Nacional","Humanas",1,-1,0],[2023,"Ficiências","Nacional","Saúde",2,-1,0],[2023,"Genius Olympiad","Internacional","Biológicas",1,3,0],[2023,"Genius Olympiad","Internacional","Biológicas",1,0,0],[2023,"ISEF","Internacional","Biológicas",1,-1,0],[2023,"MILSET Brasil","Nacional","Humanas",1,-1,0],[2023,"MILSET Brasil","Nacional","Humanas",1,-1,0],[2023,"MILSET Brasil","Nacional","Humanas",1,-1,1],[2023,"MILSET Brasil","Nacional","Exatas e da Terra",2,4,1],[2023,"MILSET Brasil","Nacional","Exatas e da Terra",1,-1,1],[2023,"MILSET Brasil","Nacional","Humanas",1,-1,1],[2023,"MILSET Brasil","Nacional","Saúde",1,-1,1],[2023,"MILSET Brasil","Nacional","Humanas",1,4,2],[2023,"MILSET Brasil","Nacional","Exatas e da Terra",2,-1,2],[2023,"MILSET Brasil","Nacional","Engenharias",1,-1,1],[2023,"MILSET Brasil","Nacional","Humanas",1,-1,0],[2023,"Mostratec","Nacional","Humanas",1,-1,0],[2023,"Mostratec","Nacional","Engenharias",1,-1,0],[2023,"Mostratec","Nacional","Exatas e da Terra",1,-1,0],[2023,"Mostratec Júnior","Nacional","Outras / sem classificação",2,1,1],[2023,"Mostratec Júnior","Nacional","Exatas e da Terra",1,-1,0],[2023,"Summer Program no Technion Institute of Technology (Haifa)","Internacional","Biológicas",1,-1,0],[2024,"AMLAT","Internacional","Humanas",1,0,2],[2024,"AMLAT","Internacional","Humanas",1,0,2],[2024,"EAIC UNOPAR","Nacional","Engenharias",1,-1,0],[2024,"FEBIC","Nacional","Humanas",1,1,1],[2024,"FEBIC","Nacional","Engenharias",2,-1,0],[2024,"FEBIC","Nacional","Exatas e da Terra",2,3,1],[2024,"FEBIC","Nacional","Exatas e da Terra",1,-1,0],[2024,"FEBRACE","Nacional","Biológicas",1,-1,0],[2024,"FEBRACE","Nacional","Humanas",1,2,0],[2024,"FETEC-MS","Nacional","Exatas e da Terra",2,1,1],[2024,"FETEC-MS","Nacional","Exatas e da Terra",2,-1,0],[2024,"FeNaDante","Nacional","Humanas",1,0,1],[2024,"FeNaDante","Nacional","Saúde",1,1,2],[2024,"FeNaDante","Nacional","Humanas",1,3,1],[2024,"Fenecit","Nacional","Humanas",1,-1,2],[2024,"Fenecit","Nacional","Humanas",1,-1,1],[2024,"Fenecit","Nacional","Humanas",1,0,2],[2024,"Fenecit","Nacional","Biológicas",2,-1,2],[2024,"Fenecit","Nacional","Humanas",1,-1,1],[2024,"Fenecit","Nacional","Humanas",1,3,2],[2024,"Fenecit","Nacional","Engenharias",1,-1,1],[2024,"Fenecit","Nacional","Biológicas",1,-1,2],[2024,"Fenecit","Nacional","Humanas",1,-1,2],[2024,"Fenecit","Nacional","Engenharias",1,3,2],[2024,"Fenecit","Nacional","Exatas e da Terra",1,-1,1],[2024,"Fenecit","Nacional","Exatas e da Terra",2,-1,2],[2024,"Fenecit","Nacional","Exatas e da Terra",1,-1,1],[2024,"Genius Olympiad","Internacional","Exatas e da Terra",2,3,0],[2024,"Genius Olympiad","Internacional","Exatas e da Terra",2,0,0],[2024,"MILSET Brasil","Nacional","Humanas",1,-1,0],[2024,"MILSET Brasil","Nacional","Agrárias",2,0,1],[2024,"MILSET Brasil","Nacional","Engenharias",1,4,2],[2024,"MILSET Brasil","Nacional","Humanas",1,1,2],[2024,"MILSET Brasil","Nacional","Exatas e da Terra",1,0,2],[2024,"MILSET Brasil","Nacional","Exatas e da Terra",1,3,1],[2024,"MILSET Brasil","Nacional","Biológicas",1,0,2],[2024,"Mostratec","Nacional","Humanas",1,1,2],[2024,"Mostratec","Nacional","Humanas",1,2,1],[2024,"Mostratec Júnior","Nacional","Outras / sem classificação",1,2,0],[2024,"Mostratec Júnior","Nacional","Humanas",1,-1,0],[2024,"Mostratec Júnior","Nacional","Outras / sem classificação",2,3,0],[2025,"Expo Science International","Internacional","Humanas",1,-1,0],[2025,"FEBIC","Nacional","Humanas",1,-1,0],[2025,"FEBIC","Nacional","Humanas",1,-1,0],[2025,"FEBIC","Nacional","Humanas",2,-1,0],[2025,"FEBIC","Nacional","Exatas e da Terra",1,0,0],[2025,"FEBIC","Nacional","Humanas",1,-1,0],[2025,"FEBIC","Nacional","Humanas",1,-1,0],[2025,"FEBIC","Nacional","Sociais Aplicadas",1,3,2],[2025,"FEBIC","Nacional","Humanas",1,1,1],[2025,"FEBRACE","Nacional","Humanas",1,-1,0],[2025,"FeNaDante","Nacional","Biológicas",2,-1,1],[2025,"FeNaDante","Nacional","Saúde",1,-1,1],[2025,"Fenecit","Nacional","Engenharias",1,0,2],[2025,"Fenecit","Nacional","Sociais Aplicadas",1,-1,2],[2025,"Fenecit","Nacional","Sociais Aplicadas",1,-1,2],[2025,"Fenecit","Nacional","Exatas e da Terra",1,0,2],[2025,"Genius Olympiad","Internacional","Exatas e da Terra",1,-1,0],[2025,"Genius Olympiad","Internacional","Exatas e da Terra",1,-1,0],[2025,"ISEF","Internacional","Humanas",1,-1,0],[2025,"MILSET Brasil","Nacional","Sociais Aplicadas",1,-1,2],[2025,"MILSET Brasil","Nacional","Humanas",2,-1,0],[2025,"MILSET Brasil","Nacional","Humanas",1,-1,2],[2025,"MILSET Brasil","Nacional","Exatas e da Terra",3,-1,2],[2025,"MILSET Brasil","Nacional","Exatas e da Terra",1,-1,0],[2025,"Mostratec","Nacional","Humanas",1,3,0],[2025,"Mostratec","Nacional","Humanas",1,4,0],[2025,"Mostratec Júnior","Nacional","Humanas",1,-1,0],[2025,"Mostratec Júnior","Nacional","Outras / sem classificação",1,3,0],[2026,"FEBIC","Nacional","Exatas e da Terra",1,0,0],[2026,"FEBIC","Nacional","Humanas",1,0,0],[2026,"FEBIC","Nacional","Engenharias",1,-1,0],[2026,"FEBIC","Nacional","Engenharias",1,-1,0],[2026,"FEBRACE","Nacional","Humanas",1,4,0],[2026,"FLIC-UTFPR","Regional/estadual","Humanas",2,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Agrárias",1,1,0],[2026,"FLIC-UTFPR","Regional/estadual","Exatas e da Terra",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Agrárias",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Outras / sem classificação",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Humanas",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Biológicas",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Exatas e da Terra",1,1,0],[2026,"FLIC-UTFPR","Regional/estadual","Humanas",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Biológicas",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Agrárias",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Biológicas",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Biológicas",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Biológicas",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Agrárias",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Exatas e da Terra",2,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Biológicas",1,-1,0],[2026,"FLIC-UTFPR","Regional/estadual","Exatas e da Terra",1,-1,0],[2026,"FeNaDante","Nacional","Humanas",1,2,2],[2026,"FeNaDante","Nacional","Saúde",1,1,2],[2026,"FeNaDante","Nacional","Biológicas",1,2,2],[2026,"FicSesi","Regional/estadual","Humanas",1,0,0],[2026,"FicSesi","Regional/estadual","Humanas",1,1,1],[2026,"FicSesi","Regional/estadual","Outras / sem classificação",1,-1,0],[2026,"FicSesi","Regional/estadual","Outras / sem classificação",1,-1,0],[2026,"FicSesi","Regional/estadual","Outras / sem classificação",1,-1,0],[2026,"FicSesi","Regional/estadual","Humanas",2,0,0],[2026,"FicSesi","Regional/estadual","Outras / sem classificação",1,-1,0],[2026,"FicSesi","Regional/estadual","Engenharias",1,-1,0],[2026,"FicSesi","Regional/estadual","Outras / sem classificação",2,-1,0],[2026,"Ficiências","Internacional","Sociais Aplicadas",1,1,0],[2026,"Ficiências","Internacional","Exatas e da Terra",1,-1,0],[2026,"Ficiências","Internacional","Agrárias",1,-1,0],[2026,"Ficiências","Internacional","Engenharias",1,-1,0],[2026,"Ficiências","Internacional","Sociais Aplicadas",1,2,0],[2026,"Ficiências","Internacional","Sociais Aplicadas",1,-1,0],[2026,"Ficiências","Internacional","Humanas",1,-1,0],[2026,"Ficiências","Internacional","Outras / sem classificação",1,3,0],[2026,"Ficiências","Internacional","Saúde",1,-1,0],[2026,"Ficiências","Internacional","Agrárias",1,-1,0],[2026,"Ficiências","Internacional","Biológicas",1,-1,0],[2026,"Genius Olympiad","Internacional","Outras / sem classificação",1,-1,0],[2026,"JIICEU","Internacional","Saúde",1,-1,0],[2026,"MILSET Brasil","Nacional","Outras / sem classificação",1,-1,0],[2026,"MILSET Brasil","Nacional","Humanas",1,3,2],[2026,"MILSET Brasil","Nacional","Agrárias",1,-1,2],[2026,"MILSET Brasil","Nacional","Biológicas",1,-1,0],[2026,"MILSET Brasil","Nacional","Biológicas",1,3,0],[2026,"MILSET Brasil","Nacional","Humanas",1,3,0],[2026,"MILSET Brasil","Nacional","Engenharias",1,-1,0],[2026,"MILSET Brasil","Nacional","Exatas e da Terra",2,-1,0],[2026,"Mostratec","Internacional","Humanas",1,0,1],[2026,"Mostratec Júnior","Internacional","Outras / sem classificação",1,2,0],[2026,"Mostratec Júnior","Internacional","Humanas",1,-1,0]];
+var root = document.getElementById("icviz");
+var $ = function(id){return document.getElementById(id)};
+var COL = ["1º lugar","2º lugar","3º lugar","4º lugar","Outros prêmios"];
+var COLVAR = ["var(--o1)","var(--o2)","var(--o3)","var(--o4)","var(--o5)"];
+var NS = "http://www.w3.org/2000/svg";
+
+var years = DATA.map(function(r){return r[0]});
+var YMIN = Math.min.apply(null,years), YMAX = Math.max.apply(null,years);
+var y0 = YMIN, y1 = YMAX;
+
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+function pct(a,b){return b? Math.round(100*a/b) : 0}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+// ---------- filtros ----------
+var sel0=$("y0"), sel1=$("y1");
+for(var y=YMIN;y<=YMAX;y++){ sel0.add(new Option(y,y)); sel1.add(new Option(y,y)); }
+sel0.value=y0; sel1.value=y1;
+function setRange(a,b){ y0=a; y1=b; sel0.value=a; sel1.value=b; render(); syncChips(); }
+sel0.onchange=function(){ y0=+sel0.value; if(y0>y1){y1=y0;sel1.value=y1} render(); syncChips(); };
+sel1.onchange=function(){ y1=+sel1.value; if(y1<y0){y0=y1;sel0.value=y0} render(); syncChips(); };
+var PRESETS=[["Toda a história",YMIN,YMAX],["Últimos 5 anos",YMAX-4,YMAX],["Últimos 10 anos",YMAX-9,YMAX]];
+var chips=$("chips");
+PRESETS.forEach(function(p,i){
+  var b=document.createElement("button"); b.className="chip"; b.type="button"; b.textContent=p[0]; b.dataset.i=i;
+  b.onclick=function(){setRange(p[1],p[2])}; chips.appendChild(b);
+});
+function syncChips(){
+  [].forEach.call(chips.children,function(b){var p=PRESETS[b.dataset.i]; b.setAttribute("aria-pressed", (p[1]===y0&&p[2]===y1)?"true":"false")});
+}
+
+// ---------- agregações ----------
+function sub(){ return DATA.filter(function(r){return r[0]>=y0 && r[0]<=y1}); }
+function byYear(rows){
+  var out=[]; for(var y=y0;y<=y1;y++) out.push({y:y,n:0,p:0,c:[0,0,0,0,0],cn:0,ci:0});
+  rows.forEach(function(r){
+    var o=out[r[0]-y0]; o.n++;
+    if(r[5]>=0){ o.p++; o.c[r[5]===0?4:r[5]-1]++; }
+    if(r[6]===1) o.cn++; if(r[6]===2) o.ci++;
+  });
+  return out;
+}
+function groupBy(rows,idx){
+  var m={}; rows.forEach(function(r){ var k=r[idx]; (m[k]=m[k]||{k:k,n:0,p:0}); m[k].n++; if(r[5]>=0) m[k].p++; });
+  return Object.keys(m).map(function(k){return m[k]});
+}
+
+// ---------- utilidades SVG ----------
+function el(tag,attrs,txt){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(txt!=null) e.textContent=txt; return e; }
+function niceMax(v){ if(v<=5) return 5; if(v<=10) return 10; if(v<=20) return Math.ceil(v/5)*5; return Math.ceil(v/10)*10; }
+function ticks(max){ var step=[1,2,5,10,20,25,50,100].filter(function(s){return max/s<=5})[0]; var t=[]; for(var v=0;v<=max+0.001;v+=step) t.push(v); return t; }
+
+var tip=$("tip");
+root.addEventListener("pointermove",function(e){
+  var t=e.target.closest ? e.target.closest("[data-tip]") : null;
+  if(!t){ tip.style.display="none"; return; }
+  tip.innerHTML=t.getAttribute("data-tip"); tip.style.display="block";
+  var w=tip.offsetWidth,h=tip.offsetHeight, x=e.clientX+14, y=e.clientY+14;
+  if(x+w>window.innerWidth-8) x=e.clientX-w-14; if(y+h>window.innerHeight-8) y=e.clientY-h-14;
+  tip.style.left=x+"px"; tip.style.top=y+"px";
+});
+root.addEventListener("pointerleave",function(){tip.style.display="none"});
+function tipHtml(title,rows){ return "<b>"+esc(title)+"</b>"+rows.map(function(r){return '<div class="r"><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>'}).join(""); }
+
+function frame(host,H,m){ // cria svg com largura real do contêiner
+  host.innerHTML=""; var W=Math.max(300,host.clientWidth||600);
+  var s=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img"}); host.appendChild(s); return {s:s,W:W,H:H};
+}
+function yearLabels(s,xs,bw,base,yrs,W){
+  var every = bw>=30?1:(bw>=16?2:(bw>=10?3:5));
+  yrs.forEach(function(y,i){ if(i%every===0 || i===yrs.length-1 && every===1) s.appendChild(el("text",{x:xs[i]+bw/2,y:base+16,"text-anchor":"middle"},bw>=22?y:("'"+String(y).slice(2)))); });
+}
+function grid(s,m,W,base,top,max,suffix){
+  ticks(max).forEach(function(t){
+    var y=base-(base-top)*t/max;
+    s.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:t===0?"var(--axis)":"var(--grid)","stroke-width":1}));
+    s.appendChild(el("text",{x:m.l-8,y:y+4,"text-anchor":"end"},t+(suffix||"")));
+  });
+}
+// barra com topo arredondado (4px), ancorada na base
+function topRound(x,y,w,h,r){
+  r=Math.min(r,w/2,h); if(h<=0) return "";
+  return "M"+x+","+(y+h)+" L"+x+","+(y+r)+" Q"+x+","+y+" "+(x+r)+","+y+" L"+(x+w-r)+","+y+" Q"+(x+w)+","+y+" "+(x+w)+","+(y+r)+" L"+(x+w)+","+(y+h)+" Z";
+}
+
+// ---------- gráfico: participações e premiações por ano ----------
+function chartAno(data){
+  var host=$("c-ano"), f=frame(host,300), s=f.s, W=f.W, m={l:36,r:8,t:14,b:26}, top=m.t, base=f.H-m.b;
+  var max=niceMax(Math.max.apply(null,data.map(function(d){return d.n}))*1.12);
+  grid(s,m,W,base,top,max);
+  var gap=data.length>1?Math.max(2,Math.min(8,(W-m.l-m.r)/data.length*.22)):0;
+  var bw=(W-m.l-m.r)/data.length-gap, xs=data.map(function(_,i){return m.l+i*(bw+gap)+gap/2});
+  var peak=data.reduce(function(a,d){return d.n>a.n?d:a},data[0]);
+  data.forEach(function(d,i){
+    var h1=(base-top)*d.n/max, h2=(base-top)*d.p/max;
+    if(d.n) s.appendChild(el("path",{d:topRound(xs[i],base-h1,bw,h1,4),fill:"var(--seq-track)","data-s":1}));
+    if(d.p) s.appendChild(el("path",{d:topRound(xs[i],base-h2,bw,h2,4),fill:"var(--seq-fill)","data-s":1}));
+    var hit=el("rect",{x:xs[i]-gap/2,y:top,width:bw+gap,height:base-top,class:"hit","data-tip":tipHtml(String(d.y),[["Participações",d.n],["Projetos premiados",d.p+(d.n?" ("+pct(d.p,d.n)+"%)":"")]])});
+    s.appendChild(hit);
+  });
+  yearLabels(s,xs,bw,base,data.map(function(d){return d.y}),W);
+  if(peak.n){ var i=data.indexOf(peak); var tx=Math.min(Math.max(xs[i]+bw/2,m.l+40),W-m.r-40);
+    s.appendChild(el("text",{x:tx,y:base-(base-top)*peak.n/max-6,"text-anchor":"middle",class:"strong"},peak.n+" em "+peak.y)); }
+}
+
+// ---------- gráfico: taxa por ano ----------
+function chartTaxa(data){
+  var host=$("c-taxa"), f=frame(host,170), s=f.s, W=f.W, m={l:36,r:12,t:10,b:26}, top=m.t, base=f.H-m.b;
+  var max=100; ticks(100).length; [0,50,100].forEach(function(t){
+    var y=base-(base-top)*t/max;
+    s.appendChild(el("line",{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:t===0?"var(--axis)":"var(--grid)"}));
+    s.appendChild(el("text",{x:m.l-8,y:y+4,"text-anchor":"end"},t+"%"));
+  });
+  var n=data.length, step=(W-m.l-m.r)/n, xs=data.map(function(_,i){return m.l+step*i+step/2});
+  var pts=data.map(function(d,i){return {x:xs[i],y:base-(base-top)*pct(d.p,d.n)/100,d:d,ok:d.n>=8}});
+  // linha só entre anos com dados
+  var path="", pen=false;
+  pts.forEach(function(p){ if(p.d.n>0){ path+=(pen?"L":"M")+p.x.toFixed(1)+","+p.y.toFixed(1)+" "; pen=true;} else pen=false; });
+  s.appendChild(el("path",{d:path,fill:"none",stroke:"var(--seq-fill)","stroke-width":2,"stroke-linejoin":"round"}));
+  pts.forEach(function(p){
+    if(!p.d.n) return;
+    s.appendChild(el("circle",{cx:p.x,cy:p.y,r:4.5,fill:p.ok?"var(--seq-fill)":"var(--surface)",stroke:p.ok?"var(--surface)":"var(--seq-fill)","stroke-width":p.ok?2:2}));
+    s.appendChild(el("rect",{x:p.x-step/2,y:top,width:step,height:base-top,class:"hit","data-tip":tipHtml(String(p.d.y),[["Taxa de premiação",pct(p.d.p,p.d.n)+"%"],["Premiados / participações",p.d.p+" / "+p.d.n]])}));
+  });
+  yearLabels(s,xs.map(function(x){return x-step/2}),step,base,data.map(function(d){return d.y}),W);
+}
+
+// ---------- gráfico: colocações empilhadas ----------
+function chartCol(data){
+  var lg=$("lg-col"); lg.innerHTML=COL.map(function(c,i){return '<span><i style="background:'+COLVAR[i]+'"></i>'+c+'</span>'}).join("");
+  var host=$("c-col"), f=frame(host,300), s=f.s, W=f.W, m={l:36,r:8,t:14,b:26}, top=m.t, base=f.H-m.b;
+  var max=niceMax(Math.max.apply(null,data.map(function(d){return d.p}))*1.1);
+  grid(s,m,W,base,top,max);
+  var gap=data.length>1?Math.max(2,Math.min(8,(W-m.l-m.r)/data.length*.22)):0;
+  var bw=(W-m.l-m.r)/data.length-gap, xs=data.map(function(_,i){return m.l+i*(bw+gap)+gap/2});
+  data.forEach(function(d,i){
+    var yy=base;
+    d.c.forEach(function(v,k){
+      if(!v) return; var h=(base-top)*v/max;
+      var isTop=d.c.slice(k+1).every(function(z){return !z});
+      var path=isTop? topRound(xs[i],yy-h,bw,h,4) : "M"+xs[i]+","+yy+" L"+xs[i]+","+(yy-h)+" L"+(xs[i]+bw)+","+(yy-h)+" L"+(xs[i]+bw)+","+yy+" Z";
+      s.appendChild(el("path",{d:path,fill:COLVAR[k],stroke:"var(--surface)","stroke-width":1,"data-s":1}));
+      yy-=h;
+    });
+    var rows=COL.map(function(c,k){return [c,d.c[k]]}).filter(function(r){return r[1]>0});
+    rows.push(["Total premiados",d.p]);
+    s.appendChild(el("rect",{x:xs[i]-gap/2,y:top,width:bw+gap,height:base-top,class:"hit","data-tip":tipHtml(String(d.y),rows)}));
+  });
+  yearLabels(s,xs,bw,base,data.map(function(d){return d.y}),W);
+}
+
+// ---------- barras horizontais: total x premiados ----------
+function chartRank(hostId,items,opts){
+  var host=$(hostId); host.innerHTML="";
+  var W=Math.max(300,host.clientWidth||500), rowH=opts.rowH||26, lab=Math.min(opts.lab||150,Math.round(W*(W<520?.36:.5))), right=opts.right||(W<520?100:124);
+  var H=items.length*rowH+8, s=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img"}); host.appendChild(s);
+  var max=Math.max.apply(null,items.map(function(d){return d.n}))||1, bwMax=W-lab-right;
+  items.forEach(function(d,i){
+    var y=i*rowH+4, bh=rowH-10, w1=bwMax*d.n/max, w2=bwMax*d.p/max;
+    var maxc=Math.floor((lab-8)/6.6), name=d.k.length>maxc ? d.k.slice(0,maxc-1)+"…" : d.k;
+    s.appendChild(el("text",{x:lab-8,y:y+bh/2+4,"text-anchor":"end",class:"strong"},name));
+    s.appendChild(el("path",{d:"M"+lab+","+y+" L"+(lab+Math.max(w1,2)-4)+","+y+" Q"+(lab+Math.max(w1,2))+","+y+" "+(lab+Math.max(w1,2))+","+(y+4)+" L"+(lab+Math.max(w1,2))+","+(y+bh-4)+" Q"+(lab+Math.max(w1,2))+","+(y+bh)+" "+(lab+Math.max(w1,2)-4)+","+(y+bh)+" L"+lab+","+(y+bh)+" Z",fill:"var(--seq-track)","data-s":1}));
+    if(d.p) s.appendChild(el("path",{d:"M"+lab+","+y+" L"+(lab+w2-4)+","+y+" Q"+(lab+w2)+","+y+" "+(lab+w2)+","+(y+4)+" L"+(lab+w2)+","+(y+bh-4)+" Q"+(lab+w2)+","+(y+bh)+" "+(lab+w2-4)+","+(y+bh)+" L"+lab+","+(y+bh)+" Z",fill:"var(--seq-fill)","data-s":1}));
+    s.appendChild(el("text",{x:lab+Math.max(w1,2)+8,y:y+bh/2+4},d.p+" de "+d.n+" · "+pct(d.p,d.n)+"%"));
+    s.appendChild(el("rect",{x:0,y:i*rowH,width:W,height:rowH,class:"hit","data-tip":tipHtml(d.k,[["Participações",d.n],["Projetos premiados",d.p],["Taxa de premiação",pct(d.p,d.n)+"%"]])}));
+  });
+}
+
+// ---------- credenciamentos ----------
+function chartCred(data){
+  var host=$("c-cred"), f=frame(host,260), s=f.s, W=f.W, m={l:36,r:8,t:14,b:26}, top=m.t, base=f.H-m.b;
+  var tot=data.map(function(d){return d.cn+d.ci});
+  var max=niceMax(Math.max.apply(null,tot.concat([1]))*1.1);
+  grid(s,m,W,base,top,max);
+  var gap=data.length>1?Math.max(2,Math.min(8,(W-m.l-m.r)/data.length*.22)):0;
+  var bw=(W-m.l-m.r)/data.length-gap, xs=data.map(function(_,i){return m.l+i*(bw+gap)+gap/2});
+  data.forEach(function(d,i){
+    var hn=(base-top)*d.cn/max, hi=(base-top)*d.ci/max;
+    if(d.cn) s.appendChild(el("path",{d:d.ci? "M"+xs[i]+","+base+" L"+xs[i]+","+(base-hn)+" L"+(xs[i]+bw)+","+(base-hn)+" L"+(xs[i]+bw)+","+base+" Z" : topRound(xs[i],base-hn,bw,hn,4),fill:"var(--nac)",stroke:"var(--surface)","stroke-width":1,"data-s":1}));
+    if(d.ci) s.appendChild(el("path",{d:topRound(xs[i],base-hn-hi,bw,hi,4),fill:"var(--int)",stroke:"var(--surface)","stroke-width":1,"data-s":1}));
+    s.appendChild(el("rect",{x:xs[i]-gap/2,y:top,width:bw+gap,height:base-top,class:"hit","data-tip":tipHtml(String(d.y),[["Nacionais",d.cn],["Internacionais",d.ci],["Total",d.cn+d.ci]])}));
+  });
+  yearLabels(s,xs,bw,base,data.map(function(d){return d.y}),W);
+}
+
+// ---------- KPIs e textos ----------
+function kpis(rows,data){
+  var n=rows.length, p=rows.filter(function(r){return r[5]>=0}).length, pod=rows.filter(function(r){return r[5]>=1&&r[5]<=3}).length;
+  var cn=rows.filter(function(r){return r[6]===1}).length, ci=rows.filter(function(r){return r[6]===2}).length;
+  var feiras={}; rows.forEach(function(r){feiras[r[1]]=1});
+  var items=[[fmt(n),"participações de projetos"],[fmt(p),"projetos premiados ("+pct(p,n)+"%)"],[fmt(pod),"pódios (1º ao 3º lugar)"],[fmt(cn+ci),"credenciamentos para outras feiras"],[fmt(ci),"credenciamentos internacionais"],[fmt(Object.keys(feiras).length),"feiras diferentes"]];
+  $("kpis").innerHTML=items.map(function(k){return '<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join("");
+  var best=data.reduce(function(a,d){return d.p>a.p?d:a},data[0]);
+  $("n-ano").textContent = n? "Entre "+y0+" e "+y1+", "+fmt(p)+" das "+fmt(n)+" participações renderam prêmio. O ano com mais projetos premiados foi "+best.y+" ("+best.p+")." : "Sem registros no período.";
+}
+function table(data){
+  var h='<thead><tr><th>Ano</th><th>Participações</th><th>Premiados</th><th>Taxa</th><th>1º</th><th>2º</th><th>3º</th><th>4º</th><th>Outros</th><th>Cred. nac.</th><th>Cred. int.</th></tr></thead><tbody>';
+  data.forEach(function(d){ h+="<tr><td>"+d.y+"</td><td>"+d.n+"</td><td>"+d.p+"</td><td>"+(d.n?pct(d.p,d.n)+"%":"–")+"</td>"+d.c.map(function(v){return "<td>"+v+"</td>"}).join("")+"<td>"+d.cn+"</td><td>"+d.ci+"</td></tr>"; });
+  $("tbl").innerHTML=h+"</tbody>";
+}
+
+function render(){
+  var rows=sub(), data=byYear(rows);
+  kpis(rows,data);
+  chartAno(data); chartTaxa(data); chartCol(data); chartCred(data); table(data);
+  var feira=groupBy(rows,1).sort(function(a,b){return b.n-a.n||b.p-a.p}).slice(0,12);
+  chartRank("c-feira",feira,{lab:140});
+  var area=groupBy(rows,3).sort(function(a,b){return b.n-a.n});
+  chartRank("c-area",area,{lab:170});
+  var ordem={"Internacional":0,"Nacional":1,"Regional/estadual":2};
+  var tipo=groupBy(rows,2).sort(function(a,b){return ordem[a.k]-ordem[b.k]});
+  chartRank("c-tipo",tipo,{lab:140});
+}
+syncChips(); render();
+var t; window.addEventListener("resize",function(){clearTimeout(t); t=setTimeout(render,120)});
+if(window.ResizeObserver){ new ResizeObserver(function(){clearTimeout(t); t=setTimeout(render,120)}).observe(root); }
+})();
+</script>
+</body>
+</html>
